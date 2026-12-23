@@ -1,0 +1,176 @@
+const grid = document.querySelector("#poster-grid");
+const status = document.querySelector("#archive-status");
+const count = document.querySelector("#archive-count");
+const emptyState = document.querySelector("#empty-state");
+const dialog = document.querySelector("#session-dialog");
+const dialogClose = document.querySelector("#dialog-close");
+const dialogPoster = document.querySelector("#dialog-poster");
+const downloadButton = document.querySelector("#download-button");
+const dialogDate = document.querySelector("#dialog-date");
+const dialogTitle = document.querySelector("#dialog-title");
+const selectedFilm = document.querySelector("#selected-film");
+const candidateList = document.querySelector("#candidate-list");
+const candidateCount = document.querySelector("#candidate-count");
+
+const dateFormatter = new Intl.DateTimeFormat("es", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+function isLetterboxdUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && (url.hostname === "letterboxd.com" || url.hostname === "www.letterboxd.com");
+  } catch {
+    return false;
+  }
+}
+
+function validateFilm(film, location) {
+  if (!film || typeof film.title !== "string" || !film.title.trim() || !isLetterboxdUrl(film.letterboxd)) {
+    throw new Error(`${location}: cada pelicula necesita titulo y un enlace HTTPS de Letterboxd.`);
+  }
+}
+
+function validateSession(session, index) {
+  const location = `Sesion ${index + 1}`;
+  if (!session || typeof session.id !== "string" || !session.id.trim()) {
+    throw new Error(`${location}: falta un identificador.`);
+  }
+  const parsedDate = typeof session.date === "string" ? new Date(`${session.date}T00:00:00`) : null;
+  if (!parsedDate || !/^\d{4}-\d{2}-\d{2}$/.test(session.date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== session.date) {
+    throw new Error(`${location}: la fecha debe usar el formato AAAA-MM-DD.`);
+  }
+  if (typeof session.poster !== "string" || !session.poster.startsWith("posters/") || session.poster.includes("..")) {
+    throw new Error(`${location}: el cartel debe estar dentro de la carpeta posters/.`);
+  }
+  validateFilm(session.selected, `${location}, pelicula elegida`);
+  if (!Array.isArray(session.candidates) || session.candidates.length === 0) {
+    throw new Error(`${location}: anade al menos una pelicula candidata.`);
+  }
+  session.candidates.forEach((film, filmIndex) => validateFilm(film, `${location}, candidata ${filmIndex + 1}`));
+  if (!session.candidates.some((film) => film.letterboxd === session.selected.letterboxd)) {
+    throw new Error(`${location}: incluye la pelicula elegida tambien en la lista de candidatas.`);
+  }
+}
+
+function formatDate(date) {
+  return dateFormatter.format(new Date(`${date}T00:00:00`));
+}
+
+function createCard(session) {
+  const button = document.createElement("button");
+  button.className = "poster-card";
+  button.type = "button";
+  button.setAttribute("aria-label", `Ver cartel y peliculas de ${session.selected.title}, ${formatDate(session.date)}`);
+
+  const imageWrap = document.createElement("span");
+  imageWrap.className = "poster-card__image-wrap";
+
+  const image = document.createElement("img");
+  image.className = "poster-card__image";
+  image.src = session.poster;
+  image.alt = `Cartel de la sesion del ${formatDate(session.date)}`;
+  image.loading = "lazy";
+  imageWrap.append(image);
+
+  const badge = document.createElement("span");
+  badge.className = "poster-card__badge";
+  badge.textContent = "La elegida";
+  imageWrap.append(badge);
+
+  const meta = document.createElement("span");
+  meta.className = "poster-card__meta";
+
+  const film = document.createElement("span");
+  film.className = "poster-card__film";
+  film.textContent = session.selected.title;
+
+  const date = document.createElement("span");
+  date.className = "poster-card__date";
+  date.textContent = formatDate(session.date);
+
+  meta.append(film, date);
+  button.append(imageWrap, meta);
+  button.addEventListener("click", () => openSession(session));
+  return button;
+}
+
+function createCandidate(film) {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.className = "candidate-link";
+  link.href = film.letterboxd;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  const title = document.createElement("span");
+  title.textContent = film.title;
+
+  const arrow = document.createElement("span");
+  arrow.className = "candidate-link__arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+
+  link.append(title, arrow);
+  item.append(link);
+  return item;
+}
+
+function openSession(session) {
+  const selected = session.selected;
+  dialogPoster.src = session.poster;
+  dialogPoster.alt = `Cartel de la sesion para ${selected.title}`;
+  downloadButton.href = session.poster;
+  downloadButton.download = session.poster.split("/").pop();
+  dialogDate.textContent = formatDate(session.date);
+  dialogTitle.textContent = selected.title;
+
+  const selectedTitle = selectedFilm.querySelector(".selected-film__title");
+  selectedTitle.textContent = selected.title;
+  selectedFilm.href = selected.letterboxd;
+
+  candidateList.replaceChildren();
+  const otherCandidates = session.candidates.filter((film) => film.letterboxd !== selected.letterboxd);
+  otherCandidates.forEach((film) => candidateList.append(createCandidate(film)));
+  candidateCount.textContent = otherCandidates.length
+    ? `${otherCandidates.length} ${otherCandidates.length === 1 ? "otra candidata" : "otras candidatas"}`
+    : "sin otras candidatas";
+
+  dialog.showModal();
+}
+
+dialogClose.addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) {
+    dialog.close();
+  }
+});
+
+async function loadSessions() {
+  try {
+    const response = await fetch("./data/sessions.json");
+    if (!response.ok) {
+      throw new Error(`No se pudo cargar data/sessions.json (HTTP ${response.status}).`);
+    }
+    const sessions = await response.json();
+    if (!Array.isArray(sessions)) {
+      throw new Error("data/sessions.json debe contener una lista de sesiones.");
+    }
+    sessions.forEach(validateSession);
+    sessions.sort((a, b) => b.date.localeCompare(a.date));
+
+    grid.replaceChildren(...sessions.map(createCard));
+    count.textContent = `${sessions.length} ${sessions.length === 1 ? "sesion" : "sesiones"}`;
+    emptyState.hidden = sessions.length > 0;
+    status.textContent = "";
+  } catch (error) {
+    status.classList.add("archive__status--error");
+    status.textContent = `No se pudo mostrar el archivo: ${error.message}`;
+    count.textContent = "";
+    emptyState.hidden = true;
+  }
+}
+
+loadSessions();
