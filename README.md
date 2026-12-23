@@ -31,11 +31,11 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
 }
 ```
 
-3. Guarda el JSON y sube ambos archivos al repositorio. Usa el mes y el año como `title` y el primer día del mes en `date`. La sesión más reciente aparece primero; al abrir su tarjeta se puede descargar el cartel, ver la elegida y consultar las candidatas.
+3. Guarda el JSON y sube ambos archivos al repositorio. Usa el mes y el año o el nombre del evento como `title`, y la fecha de la sesión en `date`. Por ejemplo, un especial de Navidad puede usar `title: "Navidad 2026"` y `date: "2026-12-25"`. Las sesiones aparecen en orden cronológico; solo la más reciente lleva la etiqueta «Última sesión». Al abrir una tarjeta se puede descargar el cartel, ver la elegida y consultar las candidatas.
 
 La película elegida debe aparecer también en `candidates`. Las fechas usan el formato `AAAA-MM-DD` y los enlaces deben ser direcciones HTTPS de Letterboxd. Para que el archivo JSON siga siendo válido, separa cada entrada con una coma, pero no pongas una coma después de la última.
 
-Si todavía no tienes el cartel definitivo, puedes marcar `posterIsMockup` como `true` y añadir una nota opcional en `posterNote`. En la web se identificará como provisional y el botón descargará una copia con el nombre de la sesión.
+Si todavía no tienes el cartel definitivo, puedes marcar `posterIsMockup` como `true` y añadir una nota opcional en `posterNote`. La nota se muestra al abrir la sesión y el botón descarga una copia con el nombre de la sesión.
 
 ## Probar en local
 

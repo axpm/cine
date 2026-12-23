@@ -1,5 +1,37 @@
 [
   {
+    "id": "navidad-2026",
+    "title": "Navidad 2026",
+    "date": "2026-12-25",
+    "poster": "posters/navidad-2026.png",
+    "selected": {
+      "title": "Klaus (2019) — Sergio Pablos",
+      "letterboxd": "https://letterboxd.com/film/klaus-2019/"
+    },
+    "candidates": [
+      {
+        "title": "Klaus (2019) — Sergio Pablos",
+        "letterboxd": "https://letterboxd.com/film/klaus-2019/"
+      },
+      {
+        "title": "The Holdovers (2023) — Alexander Payne",
+        "letterboxd": "https://letterboxd.com/film/the-holdovers/"
+      },
+      {
+        "title": "The Polar Express (2004) — Robert Zemeckis",
+        "letterboxd": "https://letterboxd.com/film/the-polar-express/"
+      },
+      {
+        "title": "Love Actually (2003) — Richard Curtis",
+        "letterboxd": "https://letterboxd.com/film/love-actually/"
+      },
+      {
+        "title": "Rare Exports: A Christmas Tale (2010) — Jalmari Helander",
+        "letterboxd": "https://letterboxd.com/film/rare-exports-a-christmas-tale/"
+      }
+    ]
+  },
+  {
     "id": "2026-12",
     "title": "Diciembre 2026",
     "date": "2026-12-01",

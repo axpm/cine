@@ -73,7 +73,7 @@ function validateSession(session, index) {
   }
 }
 
-function createCard(session) {
+function createCard(session, isLatest) {
   const button = document.createElement("button");
   button.className = "poster-card";
   button.type = "button";
@@ -89,13 +89,12 @@ function createCard(session) {
   image.loading = "lazy";
   imageWrap.append(image);
 
-  const badge = document.createElement("span");
-  badge.className = "poster-card__badge";
-  if (session.posterIsMockup) {
-    badge.classList.add("poster-card__badge--mockup");
+  if (isLatest) {
+    const badge = document.createElement("span");
+    badge.className = "poster-card__badge";
+    badge.textContent = "Última sesión";
+    imageWrap.append(badge);
   }
-  badge.textContent = session.posterIsMockup ? "Mockup temporal" : "Cartel del mes";
-  imageWrap.append(badge);
 
   const meta = document.createElement("span");
   meta.className = "poster-card__meta";
@@ -181,7 +180,7 @@ async function loadSessions() {
     sessions.forEach(validateSession);
     sessions.sort((a, b) => b.date.localeCompare(a.date));
 
-    grid.replaceChildren(...sessions.map(createCard));
+    grid.replaceChildren(...sessions.map((session, index) => createCard(session, index === 0)));
     count.textContent = `${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"}`;
     emptyState.hidden = sessions.length > 0;
     status.textContent = "";

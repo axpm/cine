@@ -146,9 +146,18 @@ p {
   align-items: center;
   gap: 13px;
   margin-top: 23px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #fff0bd;
   color: var(--ink);
   font-size: .83rem;
   font-weight: 700;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.text-link:hover {
+  transform: translateY(-2px);
+  background: var(--pink-light);
 }
 
 .text-link span {
@@ -363,7 +372,7 @@ p {
   position: relative;
   aspect-ratio: 3 / 4;
   border: 6px solid #fff;
-  border-radius: 5px;
+  border-radius: 14px;
   box-shadow: 6px 7px 0 var(--lilac);
   background:
     radial-gradient(circle at 85% 12%, var(--green) 0 13%, transparent 13.2%),
@@ -398,17 +407,11 @@ p {
   bottom: 12px;
   padding: 7px 10px;
   border-radius: 999px;
-  background: var(--yellow);
-  color: var(--blue);
+  background: var(--pink);
+  color: #fff;
   font-size: .66rem;
   font-weight: 800;
   letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
-.poster-card__badge--mockup {
-  background: var(--pink);
-  color: #fff;
 }
 
 .poster-card__meta {
@@ -502,6 +505,10 @@ code {
 }
 
 .back-to-top {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffefa;
   color: var(--ink);
   font-weight: 700;
 }
@@ -569,16 +576,19 @@ code {
   gap: 8px;
   width: 100%;
   padding: 13px 16px;
+  border-radius: 999px;
   background: var(--green);
   color: white;
   font-size: .82rem;
   font-weight: 700;
-  transition: background .2s ease, transform .2s ease;
+  box-shadow: 4px 4px 0 var(--yellow);
+  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
 .download-button:hover {
   background: #056a40;
-  transform: translateY(-2px);
+  box-shadow: 6px 6px 0 var(--yellow);
+  transform: translate(-1px, -2px) rotate(-1deg);
 }
 
 .download-button span {
@@ -614,6 +624,7 @@ code {
   gap: 12px;
   margin-top: 12px;
   padding: 14px;
+  border-radius: 16px;
   background: #fff0bd;
   color: var(--blue);
   font-family: var(--font-display);
