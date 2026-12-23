@@ -345,11 +345,6 @@ p {
 
 .poster-card {
   min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
   transition: transform .25s ease;
 }
 
@@ -361,31 +356,56 @@ p {
   transform: rotate(.8deg);
 }
 
-.poster-card:hover,
-.poster-card:focus-visible {
+.poster-card:hover {
   transform: translateY(-6px) rotate(0);
 }
 
-.poster-card__image-wrap {
-  display: block;
-  overflow: hidden;
+.poster-card__flip {
   position: relative;
   aspect-ratio: 3 / 4;
+  perspective: 1200px;
+}
+
+.poster-card__flip-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .65s cubic-bezier(.2, .75, .25, 1);
+}
+
+.poster-card.is-flipped .poster-card__flip-inner {
+  transform: rotateY(180deg);
+}
+
+.poster-card__face {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
   border: 6px solid #fff;
   border-radius: 14px;
   box-shadow: 6px 7px 0 var(--lilac);
+  backface-visibility: hidden;
+}
+
+.poster-card:nth-child(3n + 2) .poster-card__face {
+  box-shadow: 6px 7px 0 var(--yellow);
+}
+
+.poster-card:nth-child(3n) .poster-card__face {
+  box-shadow: 6px 7px 0 var(--pink);
+}
+
+.poster-card__front {
+  display: block;
+  padding: 0;
   background:
     radial-gradient(circle at 85% 12%, var(--green) 0 13%, transparent 13.2%),
     radial-gradient(circle at 10% 90%, var(--yellow) 0 10%, transparent 10.2%),
     var(--paper-deep);
-}
-
-.poster-card:nth-child(3n + 2) .poster-card__image-wrap {
-  box-shadow: 6px 7px 0 var(--yellow);
-}
-
-.poster-card:nth-child(3n) .poster-card__image-wrap {
-  box-shadow: 6px 7px 0 var(--pink);
+  cursor: pointer;
 }
 
 .poster-card__image {
@@ -393,12 +413,6 @@ p {
   height: 100%;
   display: block;
   object-fit: cover;
-  transition: transform .45s cubic-bezier(.2, .75, .25, 1);
-}
-
-.poster-card:hover .poster-card__image,
-.poster-card:focus-visible .poster-card__image {
-  transform: scale(1.035);
 }
 
 .poster-card__badge {
@@ -412,6 +426,132 @@ p {
   font-size: .66rem;
   font-weight: 800;
   letter-spacing: .04em;
+}
+
+.poster-card__back {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  overflow-y: auto;
+  transform: rotateY(180deg);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.poster-card__back-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.poster-card__back-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.poster-card__flip-back {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fffefa;
+  color: var(--blue);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.poster-card__label {
+  margin: 5px 0 0;
+  color: var(--green);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.poster-card__selected-film,
+.poster-card__candidate {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #fff0bd;
+  color: var(--blue);
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.poster-card__selected-film {
+  display: flex;
+  align-items: start;
+  gap: 7px;
+}
+
+.poster-card__selected-mark {
+  flex: 0 0 auto;
+  color: var(--green);
+}
+
+.poster-card__label--candidates {
+  margin-top: 3px;
+}
+
+.poster-card__candidates {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poster-card__candidate {
+  background: #fffefa;
+  font-weight: 500;
+}
+
+.poster-card__selected-film:hover,
+.poster-card__candidate:hover {
+  background: var(--pink-light);
+}
+
+.poster-card__note {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--pink);
+  background: var(--pink-light);
+  font-size: .7rem;
+  line-height: 1.4;
+}
+
+.poster-card__downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 5px;
+}
+
+.poster-card__download {
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+.poster-card__download--secondary {
+  background: var(--blue);
+}
+
+.poster-card__download:hover {
+  filter: brightness(.9);
 }
 
 .poster-card__meta {
@@ -513,227 +653,6 @@ code {
   font-weight: 700;
 }
 
-.session-dialog {
-  width: min(940px, calc(100% - 32px));
-  max-width: none;
-  max-height: min(780px, calc(100% - 32px));
-  padding: 0;
-  overflow: auto;
-  border: 0;
-  background: #fffefa;
-  color: var(--ink);
-  box-shadow: 0 24px 100px rgba(21, 30, 25, .28);
-}
-
-.session-dialog::backdrop {
-  background: rgba(20, 29, 24, .67);
-  backdrop-filter: blur(4px);
-}
-
-.dialog-close {
-  width: 42px;
-  height: 42px;
-  position: absolute;
-  z-index: 1;
-  top: 12px;
-  right: 12px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 1.8rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.dialog-layout {
-  display: grid;
-  grid-template-columns: minmax(240px, .85fr) 1.15fr;
-  min-height: 530px;
-}
-
-.dialog-poster-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 36px;
-  background: var(--paper);
-}
-
-.dialog-poster {
-  width: 100%;
-  max-height: 480px;
-  object-fit: contain;
-  box-shadow: 0 10px 30px rgba(25, 36, 30, .12);
-}
-
-.download-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 13px 16px;
-  border-radius: 999px;
-  background: var(--green);
-  color: white;
-  font-size: .82rem;
-  font-weight: 700;
-  box-shadow: 4px 4px 0 var(--yellow);
-  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
-}
-
-.download-button:hover {
-  background: #056a40;
-  box-shadow: 6px 6px 0 var(--yellow);
-  transform: translate(-1px, -2px) rotate(-1deg);
-}
-
-.download-button--secondary {
-  background: var(--blue);
-}
-
-.download-button--secondary:hover {
-  background: #152d6c;
-}
-
-.download-button[hidden] {
-  display: none;
-}
-
-.download-button span {
-  font-size: 1.1rem;
-}
-
-.dialog-content {
-  padding: 64px 48px 42px;
-}
-
-.dialog-date {
-  color: var(--muted);
-}
-
-.dialog-content h2 {
-  margin: 10px 0 31px;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -.025em;
-  line-height: 1;
-}
-
-.film-choice,
-.candidates {
-  padding-top: 21px;
-  border-top: 1px solid var(--line);
-}
-
-.selected-film {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 14px;
-  border-radius: 16px;
-  background: #fff0bd;
-  color: var(--blue);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.selected-film__mark {
-  width: 25px;
-  height: 25px;
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--green);
-  color: white;
-  font-family: var(--font-body);
-  font-size: .78rem;
-}
-
-.selected-film__title {
-  flex: 1;
-}
-
-.external-mark {
-  color: var(--green);
-}
-
-.poster-note {
-  max-width: 360px;
-  margin: 0;
-  padding: 10px 12px;
-  border-left: 3px solid var(--pink);
-  background: var(--pink-light);
-  color: var(--blue);
-  font-size: .76rem;
-  line-height: 1.45;
-}
-
-.poster-note[hidden] {
-  display: none;
-}
-
-.candidates {
-  margin-top: 26px;
-}
-
-.candidates__heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.candidate-count {
-  color: var(--muted);
-  font-size: .72rem;
-}
-
-.candidate-list {
-  display: grid;
-  gap: 0;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.candidate-list li + li {
-  border-top: 1px solid var(--line);
-}
-
-.candidate-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 10px;
-  border-radius: 10px;
-  font-size: .88rem;
-  transition: background .15s ease, color .15s ease;
-}
-
-.candidate-link:hover {
-  background: #f1f5ff;
-  color: var(--blue);
-}
-
-.candidate-link__arrow {
-  color: var(--blue);
-}
-
-.dialog-footnote {
-  margin: 24px 0 0;
-  color: var(--muted);
-  font-size: .73rem;
-}
-
 :focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 4px;
@@ -781,18 +700,6 @@ code {
   .poster-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 30px 18px;
-  }
-
-  .dialog-layout {
-    grid-template-columns: minmax(170px, .72fr) 1fr;
-  }
-
-  .dialog-poster-wrap {
-    padding: 28px 20px;
-  }
-
-  .dialog-content {
-    padding: 62px 28px 32px;
   }
 
   .site-footer {
@@ -931,38 +838,19 @@ code {
     width: 100%;
   }
 
-  .session-dialog {
-    width: 100%;
-    max-width: none;
-    max-height: 100%;
-    height: 100%;
-    margin: auto 0 0;
+  .poster-card__back {
+    gap: 6px;
+    padding: 10px;
   }
 
-  .dialog-layout {
-    display: block;
+  .poster-card__back-title {
+    font-size: 1rem;
   }
 
-  .dialog-poster-wrap {
-    padding: 64px 24px 22px;
-  }
-
-  .dialog-poster {
-    width: auto;
-    max-width: 100%;
-    max-height: 54vh;
-  }
-
-  .download-button {
-    max-width: 360px;
-  }
-
-  .dialog-content {
-    padding: 28px 25px 42px;
-  }
-
-  .dialog-content h2 {
-    margin-bottom: 24px;
+  .poster-card__selected-film,
+  .poster-card__candidate {
+    padding: 6px 7px;
+    font-size: .66rem;
   }
 }
 

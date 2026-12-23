@@ -2,16 +2,6 @@ const grid = document.querySelector("#poster-grid");
 const status = document.querySelector("#archive-status");
 const count = document.querySelector("#archive-count");
 const emptyState = document.querySelector("#empty-state");
-const dialog = document.querySelector("#session-dialog");
-const dialogClose = document.querySelector("#dialog-close");
-const dialogPoster = document.querySelector("#dialog-poster");
-const posterNote = document.querySelector("#poster-note");
-const imageDownloadButton = document.querySelector("#image-download-button");
-const pdfDownloadButton = document.querySelector("#pdf-download-button");
-const dialogTitle = document.querySelector("#dialog-title");
-const selectedFilm = document.querySelector("#selected-film");
-const candidateList = document.querySelector("#candidate-list");
-const candidateCount = document.querySelector("#candidate-count");
 
 function isLetterboxdUrl(value) {
   try {
@@ -85,108 +75,154 @@ function validateSession(session, index) {
   }
 }
 
-function createCard(session, isLatest) {
-  const button = document.createElement("button");
-  button.className = "poster-card";
-  button.type = "button";
-  button.setAttribute("aria-label", `Ver cartel de ${session.title}. Película elegida: ${session.selected.title}`);
+function createFilmLink(film, isSelected = false) {
+  const link = document.createElement("a");
+  link.className = isSelected ? "poster-card__selected-film" : "poster-card__candidate";
+  link.href = film.letterboxd;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = film.title;
+  if (isSelected) {
+    const mark = document.createElement("span");
+    mark.className = "poster-card__selected-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "✓";
+    link.prepend(mark);
+  }
+  return link;
+}
 
-  const imageWrap = document.createElement("span");
-  imageWrap.className = "poster-card__image-wrap";
+function createDownloadLink(url, label, filename, secondary = false) {
+  const link = document.createElement("a");
+  link.className = `poster-card__download${secondary ? " poster-card__download--secondary" : ""}`;
+  link.href = url;
+  link.download = filename;
+  link.textContent = label;
+  return link;
+}
+
+function createCard(session, isLatest) {
+  const card = document.createElement("article");
+  card.className = "poster-card";
+
+  const flip = document.createElement("div");
+  flip.className = "poster-card__flip";
+
+  const flipInner = document.createElement("div");
+  flipInner.className = "poster-card__flip-inner";
+
+  const front = document.createElement("button");
+  front.className = "poster-card__face poster-card__front";
+  front.type = "button";
+  front.setAttribute("aria-expanded", "false");
+  front.setAttribute("aria-controls", `session-info-${session.id}`);
+  front.setAttribute("aria-label", `Mostrar información de ${session.title}`);
 
   const image = document.createElement("img");
   image.className = "poster-card__image";
   image.src = session.poster;
   image.alt = `Cartel de ${session.title}`;
   image.loading = "lazy";
-  imageWrap.append(image);
+  front.append(image);
 
   if (isLatest) {
     const badge = document.createElement("span");
     badge.className = "poster-card__badge";
     badge.textContent = "Última sesión";
-    imageWrap.append(badge);
+    front.append(badge);
   }
 
-  const meta = document.createElement("span");
-  meta.className = "poster-card__meta";
+  const back = document.createElement("div");
+  back.className = "poster-card__face poster-card__back";
+  back.id = `session-info-${session.id}`;
+  back.setAttribute("aria-hidden", "true");
+  back.inert = true;
 
+  const backHeader = document.createElement("div");
+  backHeader.className = "poster-card__back-header";
+
+  const title = document.createElement("h3");
+  title.className = "poster-card__back-title";
+  title.textContent = session.title;
+
+  const flipBack = document.createElement("button");
+  flipBack.className = "poster-card__flip-back";
+  flipBack.type = "button";
+  flipBack.setAttribute("aria-label", `Volver al cartel de ${session.title}`);
+  flipBack.textContent = "↻";
+  backHeader.append(title, flipBack);
+
+  const selectedLabel = document.createElement("p");
+  selectedLabel.className = "poster-card__label";
+  selectedLabel.textContent = "La elegida";
+
+  const selected = createFilmLink(session.selected, true);
+
+  const candidateLabel = document.createElement("p");
+  candidateLabel.className = "poster-card__label poster-card__label--candidates";
+  candidateLabel.textContent = "También estuvieron sobre la mesa";
+
+  const candidates = document.createElement("ul");
+  candidates.className = "poster-card__candidates";
+  session.candidates
+    .filter((film) => film.letterboxd !== session.selected.letterboxd)
+    .forEach((film) => {
+      const item = document.createElement("li");
+      item.append(createFilmLink(film));
+      candidates.append(item);
+    });
+
+  const downloads = document.createElement("div");
+  downloads.className = "poster-card__downloads";
+  const imageExtension = session.poster.split(".").pop();
+  const imageFilename = session.posterIsMockup
+    ? `${session.id}-cartel.${imageExtension}`
+    : session.poster.split("/").pop();
+  downloads.append(createDownloadLink(session.poster, "↓ Imagen", imageFilename));
+  if (session.pdf) {
+    downloads.append(createDownloadLink(session.pdf, "↓ PDF", session.pdf.split("/").pop(), true));
+  }
+
+  back.append(backHeader, selectedLabel, selected, candidateLabel, candidates);
+  if (session.posterNote) {
+    const note = document.createElement("p");
+    note.className = "poster-card__note";
+    note.textContent = session.posterNote;
+    back.append(note);
+  }
+  back.append(downloads);
+  flipInner.append(front, back);
+  flip.append(flipInner);
+
+  const meta = document.createElement("div");
+  meta.className = "poster-card__meta";
   const month = document.createElement("span");
   month.className = "poster-card__month";
   month.textContent = session.title;
-
   const film = document.createElement("span");
   film.className = "poster-card__film";
   film.textContent = session.selected.title;
-
   meta.append(month, film);
-  button.append(imageWrap, meta);
-  button.addEventListener("click", () => openSession(session));
-  return button;
-}
 
-function createCandidate(film) {
-  const item = document.createElement("li");
-  const link = document.createElement("a");
-  link.className = "candidate-link";
-  link.href = film.letterboxd;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-
-  const title = document.createElement("span");
-  title.textContent = film.title;
-
-  const arrow = document.createElement("span");
-  arrow.className = "candidate-link__arrow";
-  arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "↗";
-
-  link.append(title, arrow);
-  item.append(link);
-  return item;
-}
-
-function openSession(session) {
-  const selected = session.selected;
-  dialogPoster.src = session.poster;
-  dialogPoster.alt = `Cartel de ${session.title}`;
-  imageDownloadButton.href = session.poster;
-  const imageExtension = session.poster.split(".").pop();
-  imageDownloadButton.download = session.posterIsMockup
-    ? `${session.id}-cartel.${imageExtension}`
-    : session.poster.split("/").pop();
-  pdfDownloadButton.hidden = !session.pdf;
-  if (session.pdf) {
-    pdfDownloadButton.href = session.pdf;
-    pdfDownloadButton.download = session.pdf.split("/").pop();
-  } else {
-    pdfDownloadButton.removeAttribute("href");
-    pdfDownloadButton.removeAttribute("download");
+  function setFlipped(isFlipped) {
+    card.classList.toggle("is-flipped", isFlipped);
+    front.setAttribute("aria-expanded", String(isFlipped));
+    front.setAttribute("aria-hidden", String(isFlipped));
+    front.inert = isFlipped;
+    flipBack.setAttribute("aria-expanded", String(isFlipped));
+    back.setAttribute("aria-hidden", String(!isFlipped));
+    back.inert = !isFlipped;
+    (isFlipped ? flipBack : front).focus();
   }
-  dialogTitle.textContent = session.title;
-  posterNote.hidden = !session.posterNote;
-  posterNote.textContent = session.posterNote ?? "";
 
-  const selectedTitle = selectedFilm.querySelector(".selected-film__title");
-  selectedTitle.textContent = selected.title;
-  selectedFilm.href = selected.letterboxd;
+  front.addEventListener("click", () => setFlipped(true));
+  flipBack.addEventListener("click", () => setFlipped(false));
+  flipBack.setAttribute("aria-controls", back.id);
+  flipBack.setAttribute("aria-expanded", "true");
 
-  candidateList.replaceChildren();
-  const otherCandidates = session.candidates.filter((film) => film.letterboxd !== selected.letterboxd);
-  otherCandidates.forEach((film) => candidateList.append(createCandidate(film)));
-  candidateCount.textContent = otherCandidates.length
-    ? `${otherCandidates.length} ${otherCandidates.length === 1 ? "otra candidata" : "otras candidatas"}`
-    : "sin otras candidatas";
-
-  dialog.showModal();
+  card.append(flip, meta);
+  return card;
 }
-
-dialogClose.addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) {
-    dialog.close();
-  }
-});
 
 async function loadSessions() {
   try {
