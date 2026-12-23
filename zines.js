@@ -1,5 +1,6 @@
 (() => {
   const section = document.querySelector("#zines");
+  const exploreZines = document.querySelector("#explore-zines");
   const grid = document.querySelector("#zines-grid");
   const dialog = document.querySelector("#zine-dialog");
   const title = document.querySelector("#zine-dialog-title");
@@ -484,10 +485,12 @@
         grid.append(item);
       });
       section.hidden = zines.length === 0;
+      exploreZines.hidden = section.hidden;
     })
     .catch((error) => {
       console.error("No se pudieron cargar los zines:", error);
       section.hidden = false;
+      exploreZines.hidden = false;
       const status = section.querySelector(".zines__status");
       status.textContent = "No se pudieron cargar los zines. Inténtalo de nuevo más tarde.";
       status.hidden = false;

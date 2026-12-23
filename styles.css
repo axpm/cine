@@ -608,6 +608,22 @@ p {
   line-height: 1.7;
 }
 
+.intro__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 23px;
+}
+
+.intro__links .text-link {
+  margin-top: 0;
+}
+
+.intro__links [hidden] {
+  display: none;
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;

@@ -35,6 +35,11 @@
       await until(() => doc.querySelector(".zine-card"));
       const cards = [...doc.querySelectorAll(".zine-card")];
       const zines = await (await win.fetch("data/zines.json")).json();
+      const postersLink = doc.querySelector('.intro__links a[href="#archivo"]');
+      const zinesLink = doc.querySelector("#explore-zines");
+      assert(postersLink && zinesLink && zinesLink.getAttribute("href") === "#zines" &&
+        !zinesLink.hidden && (postersLink.compareDocumentPosition(zinesLink) & win.Node.DOCUMENT_POSITION_FOLLOWING),
+        "Los accesos a carteles y zines deben aparecer en ese orden.");
       let animations = [];
       let closingCover = null;
       const animate = win.Element.prototype.animate;
