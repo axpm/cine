@@ -87,6 +87,36 @@ class ZineProcessingTests(unittest.TestCase):
             with Image.open(root / entry["pages"][7]) as last:
                 self.assertGreater(last.getpixel((10, 10))[0], 200)
 
+    def test_command_accepts_image_sources(self):
+        for extension in ("png", "jpg", "jpeg"):
+            with self.subTest(extension=extension), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "data").mkdir()
+                source = root / f"hoja.{extension}"
+                image = Image.new("RGB", (80, 40))
+                draw = ImageDraw.Draw(image)
+                for cell in range(8):
+                    row, column = divmod(cell, 4)
+                    draw.rectangle((column * 20, row * 20, (column + 1) * 20 - 1, (row + 1) * 20 - 1),
+                                   fill=(cell * 30, 0, 0))
+                image.save(source)
+                argv = ["procesar_zine.py", str(source), "--title", "Prueba", "--date", "2026-11-01",
+                        "--margin", "none", "--order", "5,4,3,2,6,7,8,1"]
+                with patch.object(procesar_zine, "ROOT", root), patch("sys.argv", argv), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    procesar_zine.main()
+                entry = json.loads((root / "data" / "zines.json").read_text(encoding="utf-8"))[0]
+                self.assertEqual(entry["layout"], [5, 4, 3, 2, 6, 7, 8, 1])
+                self.assertEqual((root / entry["image"]).read_bytes(), source.read_bytes())
+                with Image.open(root / entry["pages"][0]) as cover:
+                    self.assertAlmostEqual(cover.getpixel((10, 10))[0], 210, delta=5)
+
+    def test_transparent_image_is_composited_over_white(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "sheet.png"
+            Image.new("RGBA", (40, 20), (0, 0, 0, 0)).save(source)
+            self.assertEqual(procesar_zine.load_image(source).getpixel((0, 0)), (255, 255, 255))
+
 
 if __name__ == "__main__":
     unittest.main()

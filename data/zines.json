@@ -3,7 +3,16 @@
     "date": "2026-12-13",
     "title": "Diciembre 2026",
     "pdf": "zines/2026-12-13/zine.pdf",
-    "layout": [7, 6, 5, 4, 8, 1, 2, 3],
+    "layout": [
+      7,
+      6,
+      5,
+      4,
+      8,
+      1,
+      2,
+      3
+    ],
     "pages": [
       "zines/2026-12-13/pagina-1.png",
       "zines/2026-12-13/pagina-2.png",
@@ -13,6 +22,31 @@
       "zines/2026-12-13/pagina-6.png",
       "zines/2026-12-13/pagina-7.png",
       "zines/2026-12-13/pagina-8.png"
+    ]
+  },
+  {
+    "date": "2026-11-01",
+    "title": "Noviembre 2026",
+    "image": "zines/2026-11-01/zine.jpeg",
+    "pages": [
+      "zines/2026-11-01/pagina-1.png",
+      "zines/2026-11-01/pagina-2.png",
+      "zines/2026-11-01/pagina-3.png",
+      "zines/2026-11-01/pagina-4.png",
+      "zines/2026-11-01/pagina-5.png",
+      "zines/2026-11-01/pagina-6.png",
+      "zines/2026-11-01/pagina-7.png",
+      "zines/2026-11-01/pagina-8.png"
+    ],
+    "layout": [
+      5,
+      4,
+      3,
+      2,
+      6,
+      7,
+      8,
+      1
     ]
   }
 ]

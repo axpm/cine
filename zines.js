@@ -13,9 +13,7 @@
   const previous = dialog.querySelector(".zine-controls__previous");
   const next = dialog.querySelector(".zine-controls__next");
   const position = dialog.querySelector(".zine-controls__position");
-  const pdfDownload = dialog.querySelector(".zine-dialog__pdf");
-  const pngDownloads = dialog.querySelector(".zine-dialog__page-links");
-  const pngDetails = dialog.querySelector(".zine-dialog__pages");
+  const download = dialog.querySelector(".zine-dialog__download");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const defaultLayout = [7, 6, 5, 4, 8, 1, 2, 3];
   const rightAngle = -7;
@@ -32,39 +30,65 @@
   let activeCard = null;
   let previousOverflow = "";
 
+  function getCoverIndex(zine) {
+    return (zine.layout || defaultLayout).indexOf(1);
+  }
+
   function createSheet(zine) {
     const sheet = document.createElement("div");
     sheet.className = "zine-sheet";
     sheet.setAttribute("aria-hidden", "true");
     const layout = zine.layout || defaultLayout;
+    const coverIndex = getCoverIndex(zine);
+    const coverRow = Math.floor(coverIndex / 4);
+    const coverColumn = coverIndex % 4;
+    const foldOrder = [0, 1, 2, 3].filter((column) => column !== coverColumn)
+      .sort((a, b) => Math.abs(b - coverColumn) - Math.abs(a - coverColumn));
+    sheet.classList.toggle("zine-sheet--cover-top", coverRow === 0);
+    sheet.style.setProperty("--cover-origin", `${coverColumn * 25 + 12.5}%`);
     [layout.slice(0, 4), layout.slice(4)].forEach((numbers, rowIndex) => {
       const row = document.createElement("div");
       row.className = `zine-sheet__row zine-sheet__row--${rowIndex === 0 ? "top" : "bottom"}`;
-      for (let halfIndex = 0; halfIndex < 2; halfIndex++) {
-        const half = document.createElement("div");
-        half.className = `zine-sheet__half zine-sheet__half--${halfIndex === 0 ? "left" : "right"}`;
-        for (let panelIndex = 0; panelIndex < 2; panelIndex++) {
-          const column = halfIndex * 2 + panelIndex;
-          const panel = document.createElement("div");
-          panel.className = `zine-sheet__panel zine-sheet__panel--${panelIndex === 0 ? "first" : "second"}`;
-          if (column === 0) panel.classList.add("zine-sheet__panel--outer-left");
-          if (column === 3) panel.classList.add("zine-sheet__panel--outer-right");
-          const image = document.createElement("img");
-          image.src = zine.pages[numbers[column] - 1];
-          image.alt = "";
-          image.draggable = false;
-          panel.append(image);
-          half.append(panel);
-        }
-        row.append(half);
+      if (rowIndex !== coverRow) row.classList.add("zine-sheet__row--fold");
+      row.dataset.row = rowIndex;
+
+      function addPanel(parent, column, left, width) {
+        const panel = document.createElement("div");
+        panel.className = "zine-sheet__panel";
+        panel.dataset.column = column;
+        panel.style.left = `${left}%`;
+        panel.style.width = `${width}%`;
+        const image = document.createElement("img");
+        image.src = zine.pages[numbers[column] - 1];
+        image.alt = "";
+        image.draggable = false;
+        panel.append(image);
+        parent.append(panel);
       }
+
+      // Each flap contains the remaining paper beyond its crease.
+      function addFlap(parent, column, direction, count, parentColumns) {
+        if (!count) return;
+        const flap = document.createElement("div");
+        flap.className = `zine-sheet__flap zine-sheet__flap--${direction < 0 ? "left" : "right"}`;
+        flap.dataset.column = column;
+        flap.style.width = `${count / parentColumns * 100}%`;
+        flap.style.left = `${direction < 0 ? 0 : (parentColumns - count) / parentColumns * 100}%`;
+        const step = foldOrder.indexOf(column);
+        flap.style.setProperty("--fold-delay", `${step * .35}s`);
+        flap.style.setProperty("--unfold-delay", `${(3 - step + (coverRow === 0 ? 1 : 0)) * .35}s`);
+        // Each folded stack must stay behind the panel it folds onto.
+        flap.style.setProperty("--fold-depth", `${.25 * 2 ** (count - 1)}px`);
+        addPanel(flap, column, direction < 0 ? (count - 1) / count * 100 : 0, 100 / count);
+        addFlap(flap, column + direction, direction, count - 1, count);
+        parent.append(flap);
+      }
+
+      addPanel(row, coverColumn, coverColumn * 25, 25);
+      addFlap(row, coverColumn - 1, -1, coverColumn, 4);
+      addFlap(row, coverColumn + 1, 1, 3 - coverColumn, 4);
       sheet.append(row);
     });
-    const cover = document.createElement("img");
-    cover.className = "zine-sheet__cover";
-    cover.src = zine.pages[0];
-    cover.alt = "";
-    sheet.append(cover);
     return sheet;
   }
 
@@ -84,24 +108,14 @@
     return { left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2, width, height };
   }
 
-  function coverSheetRect(rect) {
+  function coverSheetRect(rect, zine) {
+    const coverIndex = getCoverIndex(zine);
     return {
-      left: rect.left - rect.width,
-      top: rect.top - rect.height,
+      left: rect.left - rect.width * (coverIndex % 4),
+      top: rect.top - rect.height * Math.floor(coverIndex / 4),
       width: rect.width * 4,
       height: rect.height * 2,
     };
-  }
-
-  function centeredCoverRect() {
-    const width = Math.min(window.innerWidth * .4, window.innerHeight * .54 / 1.414, 300);
-    const height = width * 1.414;
-    return coverSheetRect({
-      left: (window.innerWidth - width) / 2,
-      top: (window.innerHeight - height) / 2,
-      width,
-      height,
-    });
   }
 
   async function moveSheet(sheet, from, to) {
@@ -117,8 +131,9 @@
     animation.cancel();
   }
 
-  function waitForFold() {
-    return new Promise((resolve) => window.setTimeout(resolve, 1100));
+  function waitForFold(zine) {
+    const coverIndex = getCoverIndex(zine);
+    return new Promise((resolve) => window.setTimeout(resolve, coverIndex < 4 ? 1800 : 1450));
   }
 
   function unlockPage() {
@@ -217,18 +232,10 @@
     current = zine;
     spread = 0;
     title.textContent = zine.title;
-    pdfDownload.href = zine.pdf;
-    pdfDownload.download = zine.pdf.split("/").pop();
-    pdfDownload.setAttribute("aria-label", `Descargar ${zine.title} en PDF`);
-    pngDetails.open = false;
-    pngDownloads.replaceChildren();
-    zine.pages.forEach((url, index) => {
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = url.split("/").pop();
-      link.textContent = `Página ${index + 1}`;
-      pngDownloads.append(link);
-    });
+    const source = zine.pdf || zine.image;
+    download.href = source;
+    download.download = source.split("/").pop();
+    download.setAttribute("aria-label", `Descargar zine ${zine.title}`);
     update();
     previousOverflow = document.documentElement.style.overflow;
     const initialRect = card.querySelector(".zine-sheet").getBoundingClientRect();
@@ -242,14 +249,26 @@
         card.classList.add("is-in-transition");
         await moveSheet(sheet, initialRect, centeredSheetRect());
         sheet.classList.add("is-folded");
-        await waitForFold();
-        await moveSheet(sheet, centeredSheetRect(), centeredCoverRect());
+        await waitForFold(zine);
+        dialog.classList.add("is-flat", "is-handoff");
+        dialog.append(overlay);
+        dialog.showModal();
+        const cover = right.querySelector("img").getBoundingClientRect();
+        await moveSheet(sheet, centeredSheetRect(), coverSheetRect(cover, zine));
+        overlay.remove();
+        dialog.classList.remove("is-handoff");
+        void book.offsetWidth;
+        dialog.classList.remove("is-flat");
+        phase = "reading";
+        next.focus({ preventScroll: true });
+      } else {
+        dialog.showModal();
+        phase = "reading";
       }
-      dialog.showModal();
-      phase = "reading";
-      if (overlay) overlay.remove();
     } catch (error) {
       if (overlay) overlay.remove();
+      if (dialog.open) dialog.close();
+      dialog.classList.remove("is-flat", "is-handoff");
       card.classList.remove("is-in-transition");
       unlockPage();
       phase = "grid";
@@ -275,15 +294,17 @@
     await turnFinished;
     if (spread > 0) await turn(-1, 0, true);
 
-    const cover = right.querySelector("img").getBoundingClientRect();
     let overlay;
     try {
       if (!reducedMotion.matches) {
+        dialog.classList.add("is-flat");
+        await new Promise((resolve) => window.setTimeout(resolve, 800));
+        const cover = right.querySelector("img").getBoundingClientRect();
         const transition = makeTransition(activeCard);
         overlay = transition.overlay;
         const sheet = transition.sheet;
         sheet.classList.add("is-folded");
-        const from = coverSheetRect(cover);
+        const from = coverSheetRect(cover, current);
         Object.assign(sheet.style, {
           left: `${from.left}px`, top: `${from.top}px`,
           width: `${from.width}px`, height: `${from.height}px`,
@@ -293,7 +314,7 @@
         await moveSheet(sheet, from, centeredSheetRect());
         sheet.classList.add("is-unfolding");
         sheet.classList.remove("is-folded");
-        await waitForFold();
+        await waitForFold(current);
         await moveSheet(sheet, centeredSheetRect(), activeCard.querySelector(".zine-sheet").getBoundingClientRect());
       } else {
         dialog.close();
@@ -305,6 +326,7 @@
       section.querySelector(".zines__status").hidden = false;
     } finally {
       if (overlay) overlay.remove();
+      dialog.classList.remove("is-flat", "is-handoff");
       activeCard.classList.remove("is-in-transition");
       unlockPage();
       phase = "grid";
@@ -439,7 +461,8 @@
     .then((zines) => {
       if (!Array.isArray(zines)) throw new Error("El índice de zines debe ser un array.");
       zines.forEach((zine) => {
-        if (!zine || typeof zine.title !== "string" || typeof zine.pdf !== "string" ||
+        if (!zine || typeof zine.title !== "string" ||
+            typeof (zine.pdf || zine.image) !== "string" || !(zine.pdf || zine.image).trim() ||
             !Array.isArray(zine.pages) || zine.pages.length !== 8 ||
             zine.pages.some((page) => typeof page !== "string") ||
             (zine.layout !== undefined && (!Array.isArray(zine.layout) || zine.layout.length !== 8 ||

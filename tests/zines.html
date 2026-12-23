@@ -31,10 +31,122 @@
       }
       const doc = frame.contentDocument;
       const win = frame.contentWindow;
+      const reducedMotion = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
       await until(() => doc.querySelector(".zine-card"));
-      doc.querySelector(".zine-card").click();
+      const cards = [...doc.querySelectorAll(".zine-card")];
+      const zines = await (await win.fetch("data/zines.json")).json();
+      let animations = [];
+      let closingCover = null;
+      const animate = win.Element.prototype.animate;
+      win.Element.prototype.animate = function (frames, options) {
+        if (this.classList.contains("zine-sheet")) {
+          const image = doc.querySelector("#zine-dialog.is-handoff .zine-book__page--right img");
+          animations.push({ frames, cover: image ? image.getBoundingClientRect() : null });
+        }
+        return animate.call(this, frames, options);
+      };
+      const closeDialog = win.HTMLDialogElement.prototype.close;
+      win.HTMLDialogElement.prototype.close = function (...args) {
+        const image = this.querySelector(".zine-book__page--right img");
+        closingCover = image ? image.getBoundingClientRect() : null;
+        return closeDialog.apply(this, args);
+      };
+      const verifySheet = (card) => {
+        const sheet = card.querySelector(".zine-sheet");
+        const zine = zines.find((entry) => card.textContent === entry.title);
+        assert(zine, "Faltan los datos del zine.");
+        const panels = [...sheet.querySelectorAll(".zine-sheet__panel")];
+        const coverUrl = new win.URL(zine.pages[0], win.location.href).href;
+        const panel = panels.find((item) => item.querySelector("img").src === coverUrl);
+        assert(panel, "La portada debe estar en la hoja.");
+        const row = panel.closest(".zine-sheet__row");
+        const coverColumn = Number(panel.dataset.column);
+        const coverIndex = Number(row.dataset.row) * 4 + coverColumn;
+        assert(coverIndex === (zine.layout || [7, 6, 5, 4, 8, 1, 2, 3]).indexOf(1),
+          "La portada debe coincidir con su posición en la hoja.");
+        assert(!panel.closest(".zine-sheet__flap") && !row.classList.contains("zine-sheet__row--fold"),
+          "La portada debe permanecer en su posición durante el plegado.");
+        for (const sheetRow of sheet.querySelectorAll(".zine-sheet__row")) {
+          const flaps = [...sheetRow.querySelectorAll(".zine-sheet__flap")];
+          assert(flaps.length === 3, "Cada fila debe tener tres pliegues conectados.");
+          for (const flap of flaps) {
+            const parent = flap.parentElement;
+            const fixedPanel = [...parent.children].find((child) =>
+              child.classList.contains("zine-sheet__panel"));
+            assert(fixedPanel, "Cada pliegue debe tener un panel adyacente.");
+            const parentColumn = parent.classList.contains("zine-sheet__flap")
+              ? Number(parent.dataset.column) : coverColumn;
+            const direction = flap.classList.contains("zine-sheet__flap--left") ? -1 : 1;
+            assert(Number(flap.dataset.column) === parentColumn + direction,
+              "Cada pliegue debe estar unido al panel adyacente.");
+            const hinge = parseFloat(flap.style.left) +
+              (direction < 0 ? parseFloat(flap.style.width) : 0);
+            const edge = parseFloat(fixedPanel.style.left) +
+              (direction > 0 ? parseFloat(fixedPanel.style.width) : 0);
+            assert(Math.abs(hinge - edge) < .001,
+              "La bisagra debe coincidir con el borde del panel adyacente.");
+            if (parent.classList.contains("zine-sheet__flap")) {
+              assert(parseFloat(flap.style.getPropertyValue("--fold-delay")) <
+                parseFloat(parent.style.getPropertyValue("--fold-delay")),
+                "Los pliegues exteriores deben cerrarse antes que los interiores.");
+            }
+          }
+        }
+        const [top, bottom] = sheet.querySelectorAll(".zine-sheet__row");
+        for (const flap of top.querySelectorAll(".zine-sheet__flap")) {
+          const matching = bottom.querySelector(`.zine-sheet__flap[data-column="${flap.dataset.column}"]`);
+          assert(matching && matching.style.cssText === flap.style.cssText,
+            "Las dos filas deben plegarse juntas por la misma bisagra.");
+        }
+        return coverIndex;
+      };
+      const verifyFoldLayers = (card) => {
+        const sheet = card.querySelector(".zine-sheet").cloneNode(true);
+        sheet.style.cssText = "position:fixed;left:100px;top:100px;width:400px;z-index:10001";
+        doc.body.append(sheet);
+        const flaps = [...sheet.querySelectorAll(".zine-sheet__flap")];
+        flaps.forEach((flap) => { flap.style.transition = "none"; });
+        const delays = [...new Set(flaps.map((flap) => parseFloat(flap.style.getPropertyValue("--fold-delay"))))]
+          .sort((a, b) => a - b);
+        for (const delay of delays) {
+          for (const flap of flaps.filter((item) =>
+            parseFloat(item.style.getPropertyValue("--fold-delay")) === delay)) {
+            const direction = flap.classList.contains("zine-sheet__flap--left") ? -1 : 1;
+            flap.style.transform = `rotateY(${direction * 180}deg) translateZ(${flap.style.getPropertyValue("--fold-depth")})`;
+          }
+          for (const flap of flaps.filter((item) =>
+            parseFloat(item.style.getPropertyValue("--fold-delay")) === delay)) {
+            const direction = flap.classList.contains("zine-sheet__flap--left") ? -1 : 1;
+            const row = flap.closest(".zine-sheet__row");
+            const column = Number(flap.dataset.column) - direction;
+            const panel = row.querySelector(`.zine-sheet__panel[data-column="${column}"]`);
+            const rect = panel.getBoundingClientRect();
+            const visible = doc.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            assert(visible === panel.querySelector("img"),
+              `El pliegue debe quedar detrás de la página adyacente (columna ${column + 1}).`);
+          }
+        }
+        sheet.remove();
+      };
+      const verifyHandoff = (coverIndex) => {
+        if (reducedMotion) return;
+        assert(animations.length >= 2, "Falta la animación hacia la revista.");
+        const { frames, cover } = animations[1];
+        const target = frames[1];
+        const x = parseFloat(target.left) + parseFloat(target.width) * (coverIndex % 4 + .5) / 4;
+        const y = parseFloat(target.top) + parseFloat(target.height) * (Math.floor(coverIndex / 4) + .5) / 2;
+        assert(cover && Math.abs(x - (cover.left + cover.width / 2)) < 1 &&
+          Math.abs(y - (cover.top + cover.height / 2)) < 1 &&
+          Math.abs(parseFloat(target.width) / 4 - cover.width) < 1 &&
+          Math.abs(parseFloat(target.height) / 2 - cover.height) < 1,
+          "La portada plegada debe coincidir con la revista antes de inclinarse.");
+      };
+      const firstCover = verifySheet(cards[0]);
+      cards.forEach(verifyFoldLayers);
+      cards[0].click();
       const dialog = doc.querySelector("#zine-dialog");
-      await until(() => dialog.open);
+      await until(() => dialog.open && !dialog.classList.contains("is-handoff"));
+      verifyHandoff(firstCover);
       const stage = dialog.querySelector(".zine-stage");
       const leaf = dialog.querySelector(".zine-book__leaf");
       const position = dialog.querySelector(".zine-controls__position");
@@ -87,14 +199,36 @@
       await until(settled);
       assert(position.textContent === "Portada · 1 / 8", "El deslizamiento inverso debe volver a la portada.");
 
-      const pdf = dialog.querySelector(".zine-dialog__pdf");
-      assert(pdf.getAttribute("href").endsWith(".pdf"),
+      const pdf = dialog.querySelector(".zine-dialog__download");
+      assert(pdf.textContent.includes("Descargar zine") && pdf.getAttribute("href").endsWith(".pdf"),
         "Falta la descarga del PDF.");
       assert((await win.fetch(pdf.href)).ok, "La descarga del PDF no está disponible.");
-      const links = [...dialog.querySelectorAll(".zine-dialog__page-links a")];
-      assert(links.length === 8, "Deben existir ocho descargas PNG.");
-      const statuses = await Promise.all(links.map((link) => win.fetch(link.href).then((response) => response.ok)));
-      assert(statuses.every(Boolean), "Alguna descarga PNG no está disponible.");
+      assert(dialog.querySelectorAll(".zine-dialog__downloads [download]").length === 1,
+        "El lector solo debe ofrecer la descarga del PDF.");
+
+      const close = async (coverIndex) => {
+        closingCover = null;
+        dialog.dispatchEvent(new win.Event("cancel", { cancelable: true }));
+        if (!reducedMotion) {
+          await until(() => animations.length >= 3);
+          const start = animations[2].frames[0];
+          const x = parseFloat(start.left) + parseFloat(start.width) * (coverIndex % 4 + .5) / 4;
+          const y = parseFloat(start.top) + parseFloat(start.height) * (Math.floor(coverIndex / 4) + .5) / 2;
+          assert(closingCover && Math.abs(x - (closingCover.left + closingCover.width / 2)) < 1 &&
+            Math.abs(y - (closingCover.top + closingCover.height / 2)) < 1,
+            "El desplegado debe empezar en la portada de la revista.");
+        }
+        await until(() => !dialog.open && !doc.querySelector(".zine-transition"));
+      };
+      await close(firstCover);
+      for (const card of cards.slice(1)) {
+        const coverIndex = verifySheet(card);
+        animations = [];
+        card.click();
+        await until(() => dialog.open && !dialog.classList.contains("is-handoff"));
+        verifyHandoff(coverIndex);
+        await close(coverIndex);
+      }
 
       result.textContent = "Todas las pruebas del lector han pasado.";
       return { passed: true };

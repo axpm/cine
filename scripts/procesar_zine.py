@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 import pymupdf
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageOps
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,8 +30,31 @@ def parse_order(value):
 def parse_date(filename):
     match = re.search(r"\d{4}-\d{2}-\d{2}", filename)
     if not match:
-        raise ValueError("El nombre del PDF debe incluir una fecha AAAA-MM-DD.")
+        raise ValueError("El nombre del archivo debe incluir una fecha AAAA-MM-DD o indicar --date.")
     return date.fromisoformat(match.group()).isoformat()
+
+
+def load_image(source):
+    extension = source.suffix.lower()
+    if extension == ".pdf":
+        with pymupdf.open(source) as document:
+            if len(document) != 1:
+                raise ValueError("El PDF debe contener exactamente una hoja.")
+            pixmap = document[0].get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
+            return Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+    if extension not in (".png", ".jpg", ".jpeg"):
+        raise ValueError("El archivo debe ser un PDF, PNG o JPEG.")
+    with Image.open(source) as opened:
+        expected_format = "PNG" if extension == ".png" else "JPEG"
+        if opened.format != expected_format:
+            raise ValueError("El formato de la imagen no coincide con su extensión.")
+        image = ImageOps.exif_transpose(opened)
+        if "A" in image.getbands() or "transparency" in image.info:
+            rgba = image.convert("RGBA")
+            background = Image.new("RGB", rgba.size, "white")
+            background.paste(rgba, mask=rgba.getchannel("A"))
+            return background
+        return image.convert("RGB")
 
 
 def split_pages(image, margin, order=DEFAULT_ORDER):
@@ -63,8 +86,9 @@ def split_pages(image, margin, order=DEFAULT_ORDER):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pdf", type=Path, help="PDF de una hoja, con la fecha en el nombre")
+    parser.add_argument("source", type=Path, help="PDF, PNG o JPEG de una hoja")
     parser.add_argument("--title", required=True, help="Título visible del zine")
+    parser.add_argument("--date", help="Fecha AAAA-MM-DD si no figura en el nombre")
     parser.add_argument("--margin", choices=("auto", "none"), default="auto")
     parser.add_argument(
         "--order", type=parse_order, default=DEFAULT_ORDER,
@@ -73,7 +97,9 @@ def main():
     args = parser.parse_args()
 
     try:
-        zine_date = parse_date(args.pdf.name)
+        if args.date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
+            raise ValueError("La fecha debe tener el formato AAAA-MM-DD.")
+        zine_date = date.fromisoformat(args.date).isoformat() if args.date else parse_date(args.source.name)
         if not args.title.strip():
             raise ValueError("El título no puede estar vacío.")
         destination = ROOT / "zines" / zine_date
@@ -84,22 +110,19 @@ def main():
         if destination.exists() or any(entry.get("date") == zine_date for entry in entries):
             raise ValueError(f"Ya existe un zine para {zine_date}; no se sobrescribirá.")
 
-        with pymupdf.open(args.pdf) as document:
-            if len(document) != 1:
-                raise ValueError("El PDF debe contener exactamente una hoja.")
-            pixmap = document[0].get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
-            image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
-            pages = split_pages(image, args.margin, args.order)
+        pages = split_pages(load_image(args.source), args.margin, args.order)
 
         destination.mkdir(parents=True)
         for number, page in enumerate(pages, 1):
             page.save(destination / f"pagina-{number}.png", optimize=True)
-        shutil.copyfile(args.pdf, destination / "zine.pdf")
+        extension = args.source.suffix.lower()
+        source_name = f"zine{extension}"
+        shutil.copyfile(args.source, destination / source_name)
         base = f"zines/{zine_date}"
         entries.append({
             "date": zine_date,
             "title": args.title.strip(),
-            "pdf": f"{base}/zine.pdf",
+            "pdf" if extension == ".pdf" else "image": f"{base}/{source_name}",
             "pages": [f"{base}/pagina-{number}.png" for number in range(1, 9)],
             "layout": args.order,
         })
