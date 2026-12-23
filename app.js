@@ -12,6 +12,12 @@ const dialogTitle = document.querySelector("#dialog-title");
 const selectedFilm = document.querySelector("#selected-film");
 const candidateList = document.querySelector("#candidate-list");
 const candidateCount = document.querySelector("#candidate-count");
+const nextEvent = document.querySelector("#next-event");
+const nextEventPoster = document.querySelector("#next-event-poster");
+const nextEventTitle = document.querySelector("#next-event-title");
+const nextEventDate = document.querySelector("#next-event-date");
+const nextEventLocation = document.querySelector("#next-event-location");
+const nextEventFilm = document.querySelector("#next-event-film");
 
 function isLetterboxdUrl(value) {
   try {
@@ -74,6 +80,9 @@ function validateSession(session, index) {
   }
   if (session.posterNote !== undefined && typeof session.posterNote !== "string") {
     throw new Error(`${location}: la nota del cartel debe ser texto.`);
+  }
+  if (session.location !== undefined && typeof session.location !== "string") {
+    throw new Error(`${location}: el lugar debe ser texto.`);
   }
   validateFilm(session.selected, `${location}, película elegida`);
   if (!Array.isArray(session.candidates) || session.candidates.length === 0) {
@@ -146,6 +155,30 @@ function createCandidate(film) {
   return item;
 }
 
+function formatSessionDate(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(year, month - 1, day));
+}
+
+function renderNextEvent(session) {
+  if (!session) {
+    nextEvent.hidden = true;
+    return;
+  }
+
+  nextEventPoster.src = session.poster;
+  nextEventPoster.alt = `Cartel de ${session.title}`;
+  nextEventTitle.textContent = session.title;
+  nextEventDate.textContent = formatSessionDate(session.date);
+  nextEventLocation.textContent = session.location?.trim() || "Por confirmar";
+  nextEventFilm.textContent = session.selected.title;
+  nextEvent.hidden = false;
+}
+
 function openSession(session) {
   const selected = session.selected;
   dialogPoster.src = session.poster;
@@ -201,6 +234,7 @@ async function loadSessions() {
     sessions.forEach(validateSession);
     sessions.sort((a, b) => b.date.localeCompare(a.date));
 
+    renderNextEvent(sessions[0]);
     grid.replaceChildren(...sessions.map((session, index) => createCard(session, index === 0)));
     count.textContent = `${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"}`;
     emptyState.hidden = sessions.length > 0;
