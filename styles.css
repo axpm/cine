@@ -693,13 +693,26 @@ p {
 
 .poster-card__selected-film {
   display: flex;
-  align-items: start;
-  gap: 7px;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 2px solid var(--yellow);
+  background: #ffecad;
+  font-size: .88rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--yellow);
 }
 
 .poster-card__selected-mark {
   flex: 0 0 auto;
-  color: var(--green);
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: .8rem;
 }
 
 .poster-card__label--candidates {
@@ -719,7 +732,10 @@ p {
   font-weight: 500;
 }
 
-.poster-card__selected-film:hover,
+.poster-card__selected-film:hover {
+  background: #ffe28a;
+}
+
 .poster-card__candidate:hover {
   background: var(--pink-light);
 }
@@ -1226,6 +1242,11 @@ code {
   .poster-card__candidate {
     padding: 6px 7px;
     font-size: .66rem;
+  }
+
+  .poster-card__selected-film {
+    padding: 8px;
+    font-size: .76rem;
   }
 
   .poster-reveal[open] {
