@@ -857,18 +857,19 @@ p {
 .poster-card__downloads {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  justify-content: center;
+  gap: 10px;
   margin-top: auto;
   padding-top: 5px;
 }
 
 .poster-card__download {
-  padding: 8px 12px;
+  padding: 10px 15px;
   border: 2px solid #fffefa;
   border-radius: 999px;
   background: var(--green);
   color: #fff;
-  font-size: .68rem;
+  font-size: .76rem;
   font-weight: 700;
   box-shadow: 3px 3px 0 var(--yellow);
   transform: rotate(-2deg);
