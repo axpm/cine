@@ -27,6 +27,22 @@ function validateFilm(film, location) {
   }
 }
 
+function isValidIsoDate(value) {
+  const match = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
+  if (!match) {
+    return false;
+  }
+
+  const [year, month, day] = match.slice(1).map(Number);
+  if (month < 1 || month > 12 || day < 1) {
+    return false;
+  }
+
+  const monthEnd = new Date(0);
+  monthEnd.setUTCFullYear(year, month, 0);
+  return day <= monthEnd.getUTCDate();
+}
+
 function validateSession(session, index) {
   const location = `Sesión ${index + 1}`;
   if (!session || typeof session.id !== "string" || !session.id.trim()) {
@@ -35,8 +51,7 @@ function validateSession(session, index) {
   if (typeof session.title !== "string" || !session.title.trim()) {
     throw new Error(`${location}: falta el título mensual.`);
   }
-  const parsedDate = typeof session.date === "string" ? new Date(`${session.date}T00:00:00`) : null;
-  if (!parsedDate || !/^\d{4}-\d{2}-\d{2}$/.test(session.date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== session.date) {
+  if (!isValidIsoDate(session.date)) {
     throw new Error(`${location}: la fecha debe usar el formato AAAA-MM-DD.`);
   }
   if (typeof session.poster !== "string" || !session.poster.startsWith("posters/") || session.poster.includes("..")) {

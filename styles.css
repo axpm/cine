@@ -87,7 +87,7 @@ a {
 }
 
 .intro {
-  max-width: 620px;
+  max-width: 800px;
   margin: 82px 0 0 8.5%;
   position: relative;
 }
@@ -122,10 +122,10 @@ p {
 .intro h1 {
   margin: 19px 0 17px;
   font-family: var(--font-display);
-  font-size: clamp(3.7rem, 7.4vw, 6.3rem);
+  font-size: clamp(3.7rem, 6.4vw, 5.8rem);
   font-weight: 600;
-  letter-spacing: -.085em;
-  line-height: .91;
+  letter-spacing: -.025em;
+  line-height: .98;
 }
 
 .intro h1 em {
@@ -197,8 +197,8 @@ p {
 .corner-shape--yellow {
   width: 78px;
   height: 78px;
-  top: 46%;
-  right: 34%;
+  right: 26%;
+  bottom: 21px;
   background: var(--yellow);
   clip-path: polygon(50% 0, 61% 34%, 95% 20%, 78% 50%, 100% 75%, 65% 70%, 50% 100%, 35% 70%, 0 75%, 22% 50%, 5% 20%, 39% 34%);
   transform: rotate(12deg);
@@ -287,7 +287,7 @@ p {
   font-family: var(--font-display);
   font-size: clamp(2.1rem, 4vw, 3rem);
   font-weight: 600;
-  letter-spacing: -.075em;
+  letter-spacing: -.025em;
   line-height: 1;
 }
 
@@ -416,7 +416,7 @@ p {
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 800;
-  letter-spacing: -.055em;
+  letter-spacing: -.02em;
   line-height: 1.05;
 }
 
@@ -455,7 +455,7 @@ p {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 4vw, 2.4rem);
   font-weight: 600;
-  letter-spacing: -.06em;
+  letter-spacing: -.02em;
   line-height: 1.05;
 }
 
@@ -592,7 +592,7 @@ code {
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 600;
-  letter-spacing: -.075em;
+  letter-spacing: -.025em;
   line-height: 1;
 }
 
@@ -820,7 +820,7 @@ code {
   }
 
   .intro h1 {
-    font-size: clamp(3.1rem, 15vw, 4.6rem);
+    font-size: clamp(2.8rem, 14vw, 4.2rem);
   }
 
   .intro__copy {
@@ -854,6 +854,10 @@ code {
   .archive__heading {
     align-items: start;
     margin-bottom: 28px;
+  }
+
+  .archive__heading h2 {
+    font-size: 1.75rem;
   }
 
   .archive::before {
