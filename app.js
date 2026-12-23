@@ -237,6 +237,7 @@ function createCard(session, isLatest) {
   front.append(image);
 
   if (isLatest) {
+    front.id = "cartel-reciente";
     const badge = document.createElement("span");
     badge.className = "poster-card__badge";
     badge.textContent = "Última sesión";
