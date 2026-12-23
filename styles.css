@@ -376,17 +376,23 @@ p {
 }
 
 .next-event__poster {
-  height: 260px;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 260px;
+  padding: 14px;
   border-right: 1px solid var(--line);
   background: var(--paper-deep);
 }
 
 .next-event__poster img {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 260px;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .next-event__content {
@@ -986,7 +992,11 @@ code {
   }
 
   .next-event__poster {
-    height: 240px;
+    min-height: 240px;
+  }
+
+  .next-event__poster img {
+    max-height: 240px;
   }
 
   .next-event__content {
@@ -1120,9 +1130,13 @@ code {
   }
 
   .next-event__poster {
-    height: 210px;
+    min-height: 0;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+  }
+
+  .next-event__poster img {
+    max-height: 280px;
   }
 
   .next-event__content {
