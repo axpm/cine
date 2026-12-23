@@ -33,3 +33,9 @@ Usa esta skill cuando se pidan añadir o actualizar un cartel, una sesión o sus
 ## Formato de descarga en la web
 
 El sitio muestra un botón para descargar la imagen y, cuando existe `pdf`, otro para descargar el PDF. No añadas URLs externas para los archivos ni uses formatos distintos de JPG/JPEG, PNG y PDF.
+
+## Añadir un zine
+
+Para un zine de una sola hoja con cuatro columnas y dos filas, consulta la sección «Añadir un zine» del README y usa `scripts/procesar_zine.py`. El nombre del PDF debe incluir la fecha `AAAA-MM-DD`; el script genera ocho PNG, copia el PDF en `zines/AAAA-MM-DD/` y actualiza `data/zines.json` sin sobrescribir entradas existentes.
+
+Comprueba visualmente el orden, la orientación y los bordes de las ocho páginas. Usa `--margin none` si la hoja no tiene márgenes blancos o si el recorte automático elimina contenido. Verifica el lector y sus descargas antes de integrar en `axpm-cine`.
