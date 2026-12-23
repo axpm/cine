@@ -400,26 +400,13 @@ p {
 
 .next-event__poster {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   align-self: stretch;
   min-height: 260px;
   padding: 14px;
   border-right: 1px solid var(--line);
   background: var(--paper-deep);
-}
-
-.next-event__poster span {
-  color: var(--blue);
-  font-size: .75rem;
-  font-weight: 700;
-  text-align: center;
-}
-
-.next-event__poster:hover span {
-  text-decoration: underline;
 }
 
 .next-event__poster img {
