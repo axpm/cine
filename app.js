@@ -2,6 +2,64 @@ const grid = document.querySelector("#poster-grid");
 const status = document.querySelector("#archive-status");
 const count = document.querySelector("#archive-count");
 const emptyState = document.querySelector("#empty-state");
+let observePosterCard = () => {};
+
+function setupMotion() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  document.body.classList.add("motion-ready");
+
+  const parallaxItems = [...document.querySelectorAll("[data-parallax]")];
+  let parallaxPositions = [];
+  let frame = 0;
+
+  function measureParallax() {
+    parallaxPositions = parallaxItems.map((item) => item.getBoundingClientRect().top + window.scrollY);
+  }
+
+  function updateParallax() {
+    frame = 0;
+    const scrollY = window.scrollY;
+    parallaxItems.forEach((item, index) => {
+      const speed = Number(item.dataset.parallax);
+      const offset = Math.max(-20, Math.min(20, (scrollY + window.innerHeight / 2 - parallaxPositions[index]) * speed));
+      item.style.setProperty("--parallax-y", `${offset}px`);
+    });
+  }
+
+  function scheduleParallax() {
+    if (!frame) {
+      frame = window.requestAnimationFrame(updateParallax);
+    }
+  }
+
+  window.addEventListener("scroll", scheduleParallax, { passive: true });
+  window.addEventListener("resize", () => {
+    measureParallax();
+    scheduleParallax();
+  }, { passive: true });
+  measureParallax();
+  scheduleParallax();
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+
+    observePosterCard = (card, index) => {
+      card.classList.add("poster-card--reveal");
+      card.style.setProperty("--reveal-delay", `${(index % 6) * 65}ms`);
+      observer.observe(card);
+    };
+  }
+}
 
 function isLetterboxdUrl(value) {
   try {
@@ -237,7 +295,11 @@ async function loadSessions() {
     sessions.forEach(validateSession);
     sessions.sort((a, b) => b.date.localeCompare(a.date));
 
-    grid.replaceChildren(...sessions.map((session, index) => createCard(session, index === 0)));
+    grid.replaceChildren(...sessions.map((session, index) => {
+      const card = createCard(session, index === 0);
+      observePosterCard(card, index);
+      return card;
+    }));
     count.textContent = `${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"}`;
     emptyState.hidden = sessions.length > 0;
     status.textContent = "";
@@ -249,4 +311,5 @@ async function loadSessions() {
   }
 }
 
+setupMotion();
 loadSessions();

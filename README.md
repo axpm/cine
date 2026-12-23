@@ -36,6 +36,8 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
 
 Para ver la información de una sesión, haz clic en su cartel (o enfócalo y pulsa Intro o Espacio) para darle la vuelta; el reverso incluye la película elegida, las candidatas y las descargas disponibles. Para publicar los archivos, súbelos al repositorio con GitHub o Git y confirma los cambios. GitHub Pages no ofrece almacenamiento ni subida de archivos en tiempo real; un panel de administración requeriría un servicio adicional con autenticación.
 
+La portada y los carteles incluyen animaciones suaves y elementos decorativos que responden al desplazamiento. Se desactivan cuando el dispositivo tiene activada la opción de movimiento reducido.
+
 Usa el mes y el año o el nombre del evento como `title`, y la fecha de la sesión en `date`. Por ejemplo, un especial de Navidad puede usar `title: "Navidad 2026"` y `date: "2026-12-25"`. Las sesiones aparecen en orden cronológico; solo la más reciente lleva la etiqueta «Última sesión». Al girar un cartel se puede descargar la imagen o el PDF, ver la elegida y consultar las candidatas.
 
 La película elegida debe aparecer también en `candidates`. Las fechas usan el formato `AAAA-MM-DD` y los enlaces deben ser direcciones HTTPS de Letterboxd. Para que el archivo JSON siga siendo válido, separa cada entrada con una coma, pero no pongas una coma después de la última.
