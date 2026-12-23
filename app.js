@@ -160,6 +160,22 @@ function createDownloadLink(url, label, filename, secondary = false) {
   return link;
 }
 
+function waitForTransition(element, propertyName, timeout) {
+  return new Promise((resolve) => {
+    const finish = (event) => {
+      if (event && (event.target !== element || event.propertyName !== propertyName)) {
+        return;
+      }
+      element.removeEventListener("transitionend", finish);
+      window.clearTimeout(timer);
+      resolve();
+    };
+
+    const timer = window.setTimeout(finish, timeout);
+    element.addEventListener("transitionend", finish);
+  });
+}
+
 function createCard(session, isLatest) {
   const card = document.createElement("article");
   card.className = "poster-card";
@@ -265,8 +281,9 @@ function createCard(session, isLatest) {
   meta.append(month, film);
 
   let placeholder;
+  let isClosing = false;
 
-  function setFlipped(isFlipped) {
+  async function setFlipped(isFlipped) {
     if (isFlipped) {
       placeholder = document.createElement("div");
       placeholder.className = "poster-card-placeholder";
@@ -289,7 +306,41 @@ function createCard(session, isLatest) {
       return;
     }
 
-    card.classList.remove("is-flipped");
+    if (isClosing) {
+      return;
+    }
+    isClosing = true;
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const flipTransition = waitForTransition(flipInner, "transform", 800);
+      card.classList.add("is-closing");
+      await flipTransition;
+
+      if (placeholder?.isConnected) {
+        const start = card.getBoundingClientRect();
+        const slot = placeholder.getBoundingClientRect();
+        const targetWidth = slot.width;
+        const targetHeight = targetWidth * 4 / 3;
+        const deltaX = slot.left + targetWidth / 2 - (start.left + start.width / 2);
+        const deltaY = slot.top + targetHeight / 2 - (start.top + start.height / 2);
+        const returnTransition = waitForTransition(card, "transform", 550);
+        card.classList.add("is-returning");
+        card.style.setProperty("--return-transform", "translate(0px, 0px) scale(1)");
+        void card.offsetWidth;
+        card.style.setProperty(
+          "--return-transform",
+          `translate(${deltaX}px, ${deltaY}px) scale(${targetWidth / start.width})`
+        );
+        posterReveal.classList.add("is-closing");
+        await returnTransition;
+      }
+    }
+
+    posterReveal.close();
+    posterReveal.classList.remove("is-closing");
+    posterReveal.removeAttribute("aria-labelledby");
+    card.classList.remove("is-flipped", "is-closing", "is-returning");
+    card.style.removeProperty("--return-transform");
     front.setAttribute("aria-expanded", "false");
     front.removeAttribute("aria-hidden");
     front.inert = false;
@@ -300,8 +351,7 @@ function createCard(session, isLatest) {
       placeholder.replaceWith(card);
     }
     placeholder = null;
-    posterReveal.close();
-    posterReveal.removeAttribute("aria-labelledby");
+    isClosing = false;
     front.focus();
   }
 
@@ -319,11 +369,19 @@ posterReveal.addEventListener("cancel", (event) => {
   posterReveal.querySelector(".poster-card__flip-back")?.click();
 });
 
-posterReveal.addEventListener("click", (event) => {
-  if (event.target === posterReveal) {
+let pointerDownTarget = null;
+
+document.addEventListener("pointerdown", (event) => {
+  pointerDownTarget = event.target;
+});
+
+document.addEventListener("click", (event) => {
+  const clickedBackdrop = event.target === posterReveal && pointerDownTarget === posterReveal;
+  pointerDownTarget = null;
+  if (clickedBackdrop) {
     posterReveal.querySelector(".poster-card__flip-back")?.click();
   }
-});
+}, true);
 
 async function loadSessions() {
   try {

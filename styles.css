@@ -459,6 +459,10 @@ p {
   transform: translateZ(24px) rotateY(180deg) scale(1.02);
 }
 
+.poster-card.is-closing .poster-card__flip-inner {
+  transform: rotateY(360deg);
+}
+
 .poster-card__face {
   width: 100%;
   height: 100%;
@@ -720,14 +724,30 @@ p {
   backdrop-filter: blur(5px);
 }
 
+.poster-reveal.is-closing::backdrop {
+  animation: poster-backdrop-close .42s ease both;
+}
+
 .poster-reveal .poster-card {
   width: 100%;
   transform: none;
   animation: poster-card-reveal .48s cubic-bezier(.2, .85, .25, 1) both;
 }
 
+.poster-reveal .poster-card.is-returning {
+  animation: none;
+  transform: var(--return-transform);
+  transition: transform .42s cubic-bezier(.35, .1, .7, .3);
+}
+
 .poster-reveal .poster-card__meta {
   display: none;
+}
+
+@keyframes poster-backdrop-close {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes poster-card-reveal {
