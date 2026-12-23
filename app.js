@@ -510,6 +510,11 @@ function createCard(session, isLatest) {
     }
   });
   flip.addEventListener("pointermove", (event) => {
+    if (posterReveal.open && event.pointerType === "mouse" && !card.classList.contains("is-flipped")) {
+      const bounds = flip.getBoundingClientRect();
+      flipInner.style.setProperty("--shine-x", `${Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100))}%`);
+      flipInner.style.setProperty("--shine-y", `${Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100))}%`);
+    }
     if (!gestureStart || gestureStart.id !== event.pointerId) {
       return;
     }

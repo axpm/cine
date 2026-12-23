@@ -13,7 +13,7 @@
   --line: rgba(29, 59, 139, .18);
   --font-display: "Bricolage Grotesque", sans-serif;
   --font-body: "Bricolage Grotesque", sans-serif;
-  --poster-shine-opacity: .38;
+  --poster-shine-opacity: .85;
 }
 
 * {
@@ -695,9 +695,26 @@ p {
   pointer-events: none;
   opacity: var(--poster-shine-opacity);
   background:
-    radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 35%), rgba(255, 255, 255, .8), transparent 42%),
-    linear-gradient(120deg, transparent 30%, rgba(128, 222, 255, .35) 42%, rgba(255, 255, 255, .7) 50%, rgba(255, 174, 218, .35) 58%, transparent 70%);
-  mix-blend-mode: screen;
+    radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 35%), rgba(255, 255, 255, .45), transparent 45%),
+    linear-gradient(
+      115deg,
+      transparent calc(var(--shine-x, 50%) - 22%),
+      rgba(255, 255, 255, .5) var(--shine-x, 50%),
+      transparent calc(var(--shine-x, 50%) + 22%)
+    );
+  mix-blend-mode: normal;
+  transition: opacity .3s ease;
+}
+
+.poster-reveal .poster-card__front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .22;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
 }
 
 .poster-card__image {
@@ -1429,6 +1446,14 @@ code {
 
   .poster-reveal[open] {
     width: min(400px, 63.75vh, calc(100vw - 24px));
+  }
+}
+
+/* Dispositivos táctiles (móvil/tablet): se gira deslizando, sin botón */
+@media (hover: none) and (pointer: coarse) {
+  .poster-card__flip-front,
+  .poster-card__flip-back {
+    display: none;
   }
 }
 
