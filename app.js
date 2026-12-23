@@ -113,10 +113,13 @@ function createCard(session, isLatest) {
   return button;
 }
 
-function createCandidate(film) {
+function createCandidate(film, isSelected) {
   const item = document.createElement("li");
   const link = document.createElement("a");
   link.className = "candidate-link";
+  if (isSelected) {
+    link.classList.add("candidate-link--selected");
+  }
   link.href = film.letterboxd;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -129,7 +132,14 @@ function createCandidate(film) {
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = "↗";
 
-  link.append(title, arrow);
+  link.append(title);
+  if (isSelected) {
+    const status = document.createElement("span");
+    status.className = "candidate-link__status";
+    status.textContent = "Elegida";
+    link.append(status);
+  }
+  link.append(arrow);
   item.append(link);
   return item;
 }
@@ -151,11 +161,13 @@ function openSession(session) {
   selectedFilm.href = selected.letterboxd;
 
   candidateList.replaceChildren();
-  const otherCandidates = session.candidates.filter((film) => film.letterboxd !== selected.letterboxd);
-  otherCandidates.forEach((film) => candidateList.append(createCandidate(film)));
-  candidateCount.textContent = otherCandidates.length
-    ? `${otherCandidates.length} ${otherCandidates.length === 1 ? "otra candidata" : "otras candidatas"}`
-    : "sin otras candidatas";
+  session.candidates.forEach((film) => {
+    const isSelected = film.letterboxd === selected.letterboxd;
+    candidateList.append(createCandidate(film, isSelected));
+  });
+  candidateCount.textContent = `${session.candidates.length} ${
+    session.candidates.length === 1 ? "película" : "películas"
+  }`;
 
   dialog.showModal();
 }

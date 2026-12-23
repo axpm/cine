@@ -701,13 +701,28 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 2px;
+  padding: 12px 10px;
+  border-radius: 10px;
   font-size: .88rem;
-  transition: color .15s ease;
+  transition: background .15s ease, color .15s ease;
 }
 
 .candidate-link:hover {
+  background: #f1f5ff;
   color: var(--blue);
+}
+
+.candidate-link--selected {
+  background: #fff0bd;
+  font-weight: 700;
+}
+
+.candidate-link__status {
+  color: var(--green);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 
 .candidate-link__arrow {
