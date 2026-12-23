@@ -360,6 +360,12 @@ p {
   transform: translateY(-6px) rotate(0);
 }
 
+.poster-card.is-flipped {
+  position: relative;
+  z-index: 2;
+  transform: translateY(-8px) rotate(0);
+}
+
 .poster-card__flip {
   position: relative;
   aspect-ratio: 3 / 4;
@@ -375,7 +381,7 @@ p {
 }
 
 .poster-card.is-flipped .poster-card__flip-inner {
-  transform: rotateY(180deg);
+  transform: translateZ(60px) rotateY(180deg) scale(1.1);
 }
 
 .poster-card__face {
@@ -457,13 +463,27 @@ p {
   width: 32px;
   height: 32px;
   flex: 0 0 auto;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 50%;
-  background: #fffefa;
+  background: var(--yellow);
   color: var(--blue);
   font-size: 1.25rem;
   line-height: 1;
+  box-shadow: 3px 3px 0 var(--pink);
   cursor: pointer;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.poster-card__flip-back:hover,
+.poster-card__flip-back:focus-visible {
+  transform: translateY(-2px) rotate(18deg) scale(1.08);
+  background: var(--pink);
+  color: #fff;
+  box-shadow: 4px 4px 0 var(--yellow);
+}
+
+.poster-card__flip-back:active {
+  transform: rotate(-12deg) scale(.94);
 }
 
 .poster-card__label {
@@ -538,20 +558,34 @@ p {
 }
 
 .poster-card__download {
-  padding: 7px 10px;
+  padding: 8px 12px;
+  border: 2px solid #fffefa;
   border-radius: 999px;
   background: var(--green);
   color: #fff;
   font-size: .68rem;
   font-weight: 700;
+  box-shadow: 3px 3px 0 var(--yellow);
+  transform: rotate(-2deg);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
 }
 
 .poster-card__download--secondary {
   background: var(--blue);
+  box-shadow: 3px 3px 0 var(--pink);
+  transform: rotate(2deg);
 }
 
-.poster-card__download:hover {
-  filter: brightness(.9);
+.poster-card__download:hover,
+.poster-card__download:focus-visible {
+  filter: brightness(1.08);
+  box-shadow: 5px 5px 0 var(--yellow);
+  transform: translateY(-3px) rotate(0) scale(1.05);
+}
+
+.poster-card__download--secondary:hover,
+.poster-card__download--secondary:focus-visible {
+  box-shadow: 5px 5px 0 var(--pink);
 }
 
 .poster-card__meta {
@@ -851,6 +885,10 @@ code {
   .poster-card__candidate {
     padding: 6px 7px;
     font-size: .66rem;
+  }
+
+  .poster-card.is-flipped .poster-card__flip-inner {
+    transform: translateZ(36px) rotateY(180deg) scale(1.04);
   }
 }
 
