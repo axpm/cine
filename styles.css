@@ -25,6 +25,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -43,7 +44,7 @@ a {
 
 .masthead {
   min-height: 550px;
-  overflow: hidden;
+  overflow-x: clip;
   position: relative;
   background: var(--paper);
 }
@@ -291,7 +292,12 @@ p {
   isolation: isolate;
   min-height: 460px;
   padding: 64px max(32px, calc((100% - 1080px) / 2)) 104px;
-  background: #fffefa;
+  background-image:
+    radial-gradient(circle, var(--lilac) 2px, transparent 2.5px),
+    radial-gradient(circle, var(--green) 3px, transparent 3.5px);
+  background-size: 13px 520px, 11px 680px;
+  background-position: left 14px top 280px, right 14px top 370px;
+  background-repeat: repeat-y;
 }
 
 .archive-float {
@@ -326,6 +332,15 @@ p {
   background: var(--yellow);
 }
 
+.archive-float--bridge {
+  top: -25px;
+  left: 4%;
+  width: 52px;
+  height: 52px;
+  border: 10px solid var(--lilac);
+  border-radius: 50%;
+}
+
 .archive::before,
 .archive::after {
   position: absolute;
@@ -335,8 +350,8 @@ p {
 
 .archive::before {
   content: "";
-  top: 43px;
-  left: max(18px, calc((100% - 1200px) / 2));
+  top: 20px;
+  left: max(5px, calc((100% - 1200px) / 2));
   width: 30px;
   height: 44px;
   border-radius: 50%;
@@ -891,12 +906,36 @@ code {
 }
 
 .site-footer {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding: 26px max(32px, calc((100% - 1080px) / 2));
   background: var(--paper);
+}
+
+.footer-shape {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.footer-shape--ring {
+  top: -28px;
+  right: 7%;
+  width: 56px;
+  height: 56px;
+  border: 10px solid var(--green);
+  border-radius: 50%;
+}
+
+.footer-shape--star {
+  left: 5%;
+  bottom: 8px;
+  color: var(--pink);
+  font-size: 1.4rem;
 }
 
 .wordmark--footer {
@@ -1138,6 +1177,27 @@ code {
     height: 10px;
   }
 
+  .archive-float--bridge {
+    top: -18px;
+    left: 3%;
+    width: 36px;
+    height: 36px;
+    border-width: 7px;
+  }
+
+  .footer-shape--ring {
+    top: -20px;
+    width: 40px;
+    height: 40px;
+    border-width: 7px;
+  }
+
+  .footer-shape--star {
+    left: auto;
+    right: 8%;
+    bottom: 5px;
+  }
+
   .archive {
     padding: 46px 20px 62px;
   }
@@ -1177,6 +1237,7 @@ code {
   }
 
   .archive::before {
+    top: 8px;
     width: 20px;
     height: 30px;
   }
