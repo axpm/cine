@@ -10,6 +10,7 @@ const nextEventLocation = document.querySelector("#next-event-location");
 const nextEventFilm = document.querySelector("#next-event-film");
 const posterReveal = document.querySelector("#poster-reveal");
 let observePosterCard = () => {};
+let closeRevealedCard = null;
 
 function setupMotion() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -169,6 +170,46 @@ function createDownloadLink(url, label, filename, secondary = false) {
   return link;
 }
 
+function waitForTransition(element, propertyName, timeout) {
+  return new Promise((resolve) => {
+    const finish = (event) => {
+      if (event && (event.target !== element || event.propertyName !== propertyName)) {
+        return;
+      }
+      element.removeEventListener("transitionend", finish);
+      window.clearTimeout(timer);
+      resolve();
+    };
+
+    const timer = window.setTimeout(finish, timeout);
+    element.addEventListener("transitionend", finish);
+  });
+}
+
+function formatSessionDate(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(year, month - 1, day));
+}
+
+function renderNextEvent(session) {
+  if (!session) {
+    nextEvent.hidden = true;
+    return;
+  }
+
+  nextEventPoster.src = session.poster;
+  nextEventPoster.alt = `Cartel de ${session.title}`;
+  nextEventTitle.textContent = session.title;
+  nextEventDate.textContent = formatSessionDate(session.date);
+  nextEventLocation.textContent = session.location?.trim() || "Por confirmar";
+  nextEventFilm.textContent = session.selected.title;
+  nextEvent.hidden = false;
+}
+
 function createCard(session, isLatest) {
   const card = document.createElement("article");
   card.className = "poster-card";
@@ -184,7 +225,7 @@ function createCard(session, isLatest) {
   front.type = "button";
   front.setAttribute("aria-expanded", "false");
   front.setAttribute("aria-controls", `session-info-${session.id}`);
-  front.setAttribute("aria-label", `Mostrar información de ${session.title}`);
+  front.setAttribute("aria-label", `Abrir cartel de ${session.title}`);
 
   const image = document.createElement("img");
   image.className = "poster-card__image";
@@ -199,6 +240,15 @@ function createCard(session, isLatest) {
     badge.textContent = "Última sesión";
     front.append(badge);
   }
+
+  const flipFront = document.createElement("button");
+  flipFront.className = "poster-card__flip-front";
+  flipFront.type = "button";
+  flipFront.setAttribute("aria-label", `Dar la vuelta al cartel de ${session.title}`);
+  flipFront.setAttribute("aria-controls", `session-info-${session.id}`);
+  flipFront.setAttribute("aria-expanded", "false");
+  flipFront.textContent = "↻";
+  flipFront.hidden = true;
 
   const back = document.createElement("div");
   back.className = "poster-card__face poster-card__back";
@@ -260,7 +310,7 @@ function createCard(session, isLatest) {
     back.append(note);
   }
   back.append(downloads);
-  flipInner.append(front, back);
+  flipInner.append(front, flipFront, back);
   flip.append(flipInner);
 
   const meta = document.createElement("div");
@@ -273,33 +323,30 @@ function createCard(session, isLatest) {
   film.textContent = session.selected.title;
   meta.append(month, film);
 
-function formatSessionDate(value) {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(year, month - 1, day));
-}
+  let placeholder;
+  let isClosing = false;
+  let openingAnimation;
+  let gestureStart;
+  let suppressClick = false;
 
-function renderNextEvent(session) {
-  if (!session) {
-    nextEvent.hidden = true;
-    return;
+  function setFlipped(isFlipped) {
+    if (isClosing) {
+      return;
+    }
+    card.classList.toggle("is-flipped", isFlipped);
+    front.inert = isFlipped;
+    front.setAttribute("aria-hidden", String(isFlipped));
+    flipFront.inert = isFlipped;
+    flipFront.setAttribute("aria-hidden", String(isFlipped));
+    flipFront.setAttribute("aria-expanded", String(isFlipped));
+    back.inert = !isFlipped;
+    back.setAttribute("aria-hidden", String(!isFlipped));
+    (isFlipped ? flipBack : flipFront).focus({ preventScroll: true });
   }
 
-  nextEventPoster.src = session.poster;
-  nextEventPoster.alt = `Cartel de ${session.title}`;
-  nextEventTitle.textContent = session.title;
-  nextEventDate.textContent = formatSessionDate(session.date);
-  nextEventLocation.textContent = session.location?.trim() || "Por confirmar";
-  nextEventFilm.textContent = session.selected.title;
-  nextEvent.hidden = false;
-}
-
-  let placeholder;
-  function setFlipped(isFlipped) {
-    if (isFlipped) {
+  function openCard() {
+    if (!posterReveal.open) {
+      const origin = flip.getBoundingClientRect();
       placeholder = document.createElement("div");
       placeholder.className = "poster-card-placeholder";
       placeholder.setAttribute("aria-hidden", "true");
@@ -307,40 +354,133 @@ function renderNextEvent(session) {
       placeholder.style.height = `${card.offsetHeight}px`;
       card.replaceWith(placeholder);
 
-      card.classList.add("is-flipped");
+      card.classList.add("is-visible");
       front.setAttribute("aria-expanded", "true");
-      front.setAttribute("aria-hidden", "true");
-      front.inert = true;
-      flipBack.setAttribute("aria-expanded", "true");
-      back.setAttribute("aria-hidden", "false");
-      back.inert = false;
-      posterReveal.setAttribute("aria-labelledby", title.id);
+      front.setAttribute("aria-label", `Dar la vuelta al cartel de ${session.title}`);
+      flipFront.hidden = false;
+      posterReveal.setAttribute("aria-label", session.title);
       posterReveal.replaceChildren(card);
+      closeRevealedCard = closeCard;
       posterReveal.showModal();
-      flipBack.focus();
+      flipFront.focus({ preventScroll: true });
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const destination = flip.getBoundingClientRect();
+        const deltaX = origin.left + origin.width / 2 - (destination.left + destination.width / 2);
+        const deltaY = origin.top + origin.height / 2 - (destination.top + destination.height / 2);
+        openingAnimation = card.animate([
+          {
+            opacity: .85,
+            transform: `translate(${deltaX}px, ${deltaY}px) scale(${origin.width / destination.width}, ${origin.height / destination.height}) rotate(-3deg)`,
+          },
+          {
+            opacity: 1,
+            transform: "translate(0px, 0px) scale(1, 1) rotate(0deg)",
+          },
+        ], {
+          duration: 680,
+          easing: "cubic-bezier(.16, 1, .3, 1)",
+        });
+      }
+    }
+  }
+
+  async function closeCard() {
+    if (isClosing) {
       return;
     }
+    isClosing = true;
+    if (openingAnimation) {
+      openingAnimation.finish();
+      openingAnimation = null;
+    }
 
-    card.classList.remove("is-flipped");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (card.classList.contains("is-flipped")) {
+        const flipTransition = waitForTransition(flipInner, "transform", 800);
+        card.classList.add("is-closing");
+        await flipTransition;
+      }
+
+      if (placeholder?.isConnected) {
+        const start = card.getBoundingClientRect();
+        const slot = placeholder.getBoundingClientRect();
+        const targetWidth = slot.width;
+        const targetHeight = targetWidth * 4 / 3;
+        const deltaX = slot.left + targetWidth / 2 - (start.left + start.width / 2);
+        const deltaY = slot.top + targetHeight / 2 - (start.top + start.height / 2);
+        const returnTransition = waitForTransition(card, "transform", 550);
+        card.classList.add("is-returning");
+        card.style.setProperty("--return-transform", "translate(0px, 0px) scale(1)");
+        void card.offsetWidth;
+        card.style.setProperty(
+          "--return-transform",
+          `translate(${deltaX}px, ${deltaY}px) scale(${targetWidth / start.width})`
+        );
+        posterReveal.classList.add("is-closing");
+        await returnTransition;
+      }
+    }
+
+    posterReveal.close();
+    posterReveal.classList.remove("is-closing");
+    posterReveal.removeAttribute("aria-label");
+    card.classList.remove("is-flipped", "is-closing", "is-returning");
+    card.style.removeProperty("--return-transform");
     front.setAttribute("aria-expanded", "false");
+    front.setAttribute("aria-label", `Abrir cartel de ${session.title}`);
     front.removeAttribute("aria-hidden");
     front.inert = false;
-    flipBack.setAttribute("aria-expanded", "false");
+    flipFront.hidden = true;
+    flipFront.inert = false;
+    flipFront.removeAttribute("aria-hidden");
+    flipFront.setAttribute("aria-expanded", "false");
     back.setAttribute("aria-hidden", "true");
     back.inert = true;
     if (placeholder?.isConnected) {
       placeholder.replaceWith(card);
     }
     placeholder = null;
-    posterReveal.close();
-    posterReveal.removeAttribute("aria-labelledby");
-    front.focus();
+    isClosing = false;
+    closeRevealedCard = null;
+    front.focus({ preventScroll: true });
   }
 
-  front.addEventListener("click", () => setFlipped(true));
+  front.addEventListener("click", () => {
+    if (posterReveal.open) {
+      setFlipped(true);
+    } else {
+      openCard();
+    }
+  });
+  flipFront.addEventListener("click", () => setFlipped(true));
   flipBack.addEventListener("click", () => setFlipped(false));
-  flipBack.setAttribute("aria-controls", back.id);
-  flipBack.setAttribute("aria-expanded", "true");
+
+  flip.addEventListener("pointerdown", (event) => {
+    if (posterReveal.open && !isClosing && event.pointerType !== "mouse" && event.isPrimary) {
+      gestureStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  });
+  flip.addEventListener("pointerup", (event) => {
+    if (!gestureStart || gestureStart.id !== event.pointerId) {
+      return;
+    }
+    const dx = event.clientX - gestureStart.x;
+    const dy = event.clientY - gestureStart.y;
+    gestureStart = null;
+    if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      suppressClick = true;
+      window.setTimeout(() => { suppressClick = false; }, 500);
+      setFlipped(!card.classList.contains("is-flipped"));
+    }
+  });
+  flip.addEventListener("pointercancel", () => { gestureStart = null; });
+  flip.addEventListener("click", (event) => {
+    if (suppressClick) {
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
 
   card.append(flip, meta);
   return card;
@@ -348,14 +488,22 @@ function renderNextEvent(session) {
 
 posterReveal.addEventListener("cancel", (event) => {
   event.preventDefault();
-  posterReveal.querySelector(".poster-card__flip-back")?.click();
+  closeRevealedCard?.();
 });
 
-posterReveal.addEventListener("click", (event) => {
-  if (event.target === posterReveal) {
-    posterReveal.querySelector(".poster-card__flip-back")?.click();
-  }
+let pointerDownTarget = null;
+
+document.addEventListener("pointerdown", (event) => {
+  pointerDownTarget = event.target;
 });
+
+document.addEventListener("click", (event) => {
+  const clickedBackdrop = event.target === posterReveal && pointerDownTarget === posterReveal;
+  pointerDownTarget = null;
+  if (clickedBackdrop) {
+    closeRevealedCard?.();
+  }
+}, true);
 
 async function loadSessions() {
   try {
