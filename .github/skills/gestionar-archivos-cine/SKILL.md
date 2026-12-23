@@ -10,6 +10,7 @@ Usa esta skill cuando se pidan añadir o actualizar un cartel, una sesión o sus
 ## Cómo funciona el sitio
 
 - El sitio es estático y se publica con GitHub Pages. No tiene un servidor que pueda recibir subidas desde un formulario de administración.
+- La rama final de publicación es `axpm-cine` y cumple el papel de `main` en este repositorio. Todo cambio de código, datos o carteles debe integrarse en `axpm-cine`; una rama de trabajo auxiliar no significa que esté publicado.
 - Los archivos se guardan en `posters/`; los datos de cada sesión, en el array de `data/sessions.json`.
 - La imagen del cartel es obligatoria y debe ser JPG/JPEG o PNG. El PDF es opcional. Usa el formato `AAAA-MM-mes` para ambos y conserva la misma base de nombre, por ejemplo `2026-11-noviembre.png` y `2026-11-noviembre.pdf`. Para eventos especiales, usa el mes de la sesión y el nombre del evento, por ejemplo `2026-12-navidad.png` y `2026-12-navidad.pdf`.
 - Los archivos se publican al confirmar los cambios en GitHub. No crees un panel, credenciales, tokens ni un backend para subirlos.
@@ -27,7 +28,7 @@ Usa esta skill cuando se pidan añadir o actualizar un cartel, una sesión o sus
    - Conserva `selected`, `candidates` y cualquier otro campo requerido por el formato existente. No inventes títulos ni enlaces de Letterboxd.
 4. Mantén el JSON válido y respeta el orden y estilo de las entradas existentes.
 5. Comprueba que las extensiones y rutas son correctas, que cada ruta apunta a un archivo presente, que imagen y PDF comparten nombre base y que el JSON se puede analizar. Ejecuta `node --check app.js` si cambiaste código.
-6. Resume qué archivos y datos se añadieron o cambiaron. No afirmes que están publicados: GitHub Pages los servirá después de que los cambios se integren en la rama publicada.
+6. Resume qué archivos y datos se añadieron o cambiaron. No afirmes que están publicados hasta que los cambios se hayan integrado en `axpm-cine`; GitHub Pages los servirá desde esa rama.
 
 ## Formato de descarga en la web
 
