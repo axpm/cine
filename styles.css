@@ -553,15 +553,16 @@ p {
   height: 100%;
   position: relative;
   transform-style: preserve-3d;
+  transform: translateZ(0) rotateY(var(--flip-rotation, 0deg)) scale(1);
   transition: transform .65s cubic-bezier(.2, .75, .25, 1);
 }
 
 .poster-card.is-flipped .poster-card__flip-inner {
-  transform: translateZ(24px) rotateY(180deg) scale(1.02);
+  transform: translateZ(24px) rotateY(var(--flip-rotation, 180deg)) scale(1.02);
 }
 
 .poster-card.is-closing .poster-card__flip-inner {
-  transform: rotateY(360deg);
+  transform: translateZ(0) rotateY(var(--flip-rotation, 360deg)) scale(1);
 }
 
 .poster-card__face {
