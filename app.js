@@ -214,6 +214,13 @@ function createCard(session, isLatest) {
   const flipInner = document.createElement("div");
   flipInner.className = "poster-card__flip-inner";
 
+  const edges = ["left", "right", "top", "bottom"].map((side) => {
+    const edge = document.createElement("span");
+    edge.className = `poster-card__edge poster-card__edge--${side}`;
+    edge.setAttribute("aria-hidden", "true");
+    return edge;
+  });
+
   const front = document.createElement("button");
   front.className = "poster-card__face poster-card__front";
   front.type = "button";
@@ -305,7 +312,7 @@ function createCard(session, isLatest) {
     back.append(note);
   }
   back.append(downloads);
-  flipInner.append(front, flipFront, back);
+  flipInner.append(...edges, front, flipFront, back);
   flip.append(flipInner);
 
   const meta = document.createElement("div");
@@ -325,6 +332,7 @@ function createCard(session, isLatest) {
   let suppressClick = false;
   let rotation = 0;
   let lastDirection = 1;
+  let scrollPosition;
 
   function setFlipped(isFlipped, direction = isFlipped ? 1 : -1, targetRotation = rotation + direction * 180) {
     if (isClosing) {
@@ -350,6 +358,14 @@ function createCard(session, isLatest) {
   function openCard() {
     if (!posterReveal.open) {
       const origin = flip.getBoundingClientRect();
+      scrollPosition = { x: window.scrollX, y: window.scrollY };
+      document.body.style.setProperty("--poster-scroll-top", `${-scrollPosition.y}px`);
+      document.body.style.setProperty(
+        "--poster-scrollbar-width",
+        `${window.innerWidth - document.documentElement.clientWidth}px`
+      );
+      document.documentElement.classList.add("poster-scroll-locked");
+      document.body.classList.add("poster-scroll-locked");
       placeholder = document.createElement("div");
       placeholder.className = "poster-card-placeholder";
       placeholder.setAttribute("aria-hidden", "true");
@@ -439,6 +455,8 @@ function createCard(session, isLatest) {
     lastDirection = 1;
     flipInner.style.removeProperty("--flip-rotation");
     flipInner.style.removeProperty("--tilt-x");
+    flipInner.style.removeProperty("--shine-x");
+    flipInner.style.removeProperty("--shine-y");
     void flipInner.offsetWidth;
     flipInner.style.removeProperty("transition");
     card.style.removeProperty("--return-transform");
@@ -458,6 +476,12 @@ function createCard(session, isLatest) {
     placeholder = null;
     isClosing = false;
     closeRevealedCard = null;
+    document.documentElement.classList.remove("poster-scroll-locked");
+    document.body.classList.remove("poster-scroll-locked");
+    document.body.style.removeProperty("--poster-scroll-top");
+    document.body.style.removeProperty("--poster-scrollbar-width");
+    window.scrollTo({ left: scrollPosition.x, top: scrollPosition.y, behavior: "instant" });
+    scrollPosition = null;
     front.focus({ preventScroll: true });
   }
 
@@ -500,6 +524,9 @@ function createCard(session, isLatest) {
     if (gestureStart.active && !gestureStart.reducedMotion) {
       flipInner.style.setProperty("--flip-rotation", `${rotation + dx * 1.5}deg`);
       flipInner.style.setProperty("--tilt-x", `${Math.max(-35, Math.min(35, -dy * 0.3))}deg`);
+      const bounds = flip.getBoundingClientRect();
+      flipInner.style.setProperty("--shine-x", `${Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100))}%`);
+      flipInner.style.setProperty("--shine-y", `${Math.max(0, Math.min(100, (event.clientY - bounds.top) / bounds.height * 100))}%`);
     }
   });
   flip.addEventListener("pointerup", (event) => {
