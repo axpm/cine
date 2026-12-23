@@ -14,7 +14,17 @@ from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
 WHITE_THRESHOLD = 245
-PAGE_CELLS = ((1, 1), (2, 1), (3, 1), (3, 0), (2, 0), (1, 0), (0, 0), (0, 1))
+DEFAULT_ORDER = (7, 6, 5, 4, 8, 1, 2, 3)
+
+
+def parse_order(value):
+    try:
+        order = tuple(int(number.strip()) for number in value.split(","))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("El orden debe contener números separados por comas.") from error
+    if sorted(order) != list(range(1, 9)):
+        raise argparse.ArgumentTypeError("El orden debe incluir cada página del 1 al 8 una sola vez.")
+    return order
 
 
 def parse_date(filename):
@@ -24,7 +34,9 @@ def parse_date(filename):
     return date.fromisoformat(match.group()).isoformat()
 
 
-def split_pages(image, margin):
+def split_pages(image, margin, order=DEFAULT_ORDER):
+    if sorted(order) != list(range(1, 9)):
+        raise ValueError("El orden debe incluir cada página del 1 al 8 una sola vez.")
     image = image.convert("RGB")
     if margin == "auto":
         # A pixel is white only when every channel is above the threshold.
@@ -39,12 +51,13 @@ def split_pages(image, margin):
     if width < 4 or height < 2:
         raise ValueError("La hoja es demasiado pequeña para dividirla en ocho páginas.")
 
-    pages = []
-    for column, row in PAGE_CELLS:
+    pages = [None] * 8
+    for cell, number in enumerate(order):
+        row, column = divmod(cell, 4)
         box = (round(column * width / 4), round(row * height / 2),
                round((column + 1) * width / 4), round((row + 1) * height / 2))
         page = image.crop(box)
-        pages.append(page.transpose(Image.Transpose.ROTATE_180) if row == 0 else page)
+        pages[number - 1] = page.transpose(Image.Transpose.ROTATE_180) if row == 0 else page
     return pages
 
 
@@ -53,6 +66,10 @@ def main():
     parser.add_argument("pdf", type=Path, help="PDF de una hoja, con la fecha en el nombre")
     parser.add_argument("--title", required=True, help="Título visible del zine")
     parser.add_argument("--margin", choices=("auto", "none"), default="auto")
+    parser.add_argument(
+        "--order", type=parse_order, default=DEFAULT_ORDER,
+        help="Páginas en la hoja, de izquierda a derecha: fila superior y luego inferior (por defecto 7,6,5,4,8,1,2,3)",
+    )
     args = parser.parse_args()
 
     try:
@@ -72,7 +89,7 @@ def main():
                 raise ValueError("El PDF debe contener exactamente una hoja.")
             pixmap = document[0].get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
             image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
-            pages = split_pages(image, args.margin)
+            pages = split_pages(image, args.margin, args.order)
 
         destination.mkdir(parents=True)
         for number, page in enumerate(pages, 1):
@@ -84,6 +101,7 @@ def main():
             "title": args.title.strip(),
             "pdf": f"{base}/zine.pdf",
             "pages": [f"{base}/pagina-{number}.png" for number in range(1, 9)],
+            "layout": args.order,
         })
         entries.sort(key=lambda entry: entry["date"], reverse=True)
         index_path.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

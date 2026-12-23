@@ -53,7 +53,7 @@ La skill `gestionar-archivos-cine` está en `.github/skills/gestionar-archivos-c
 
 ## Añadir un zine
 
-Cada zine parte de un PDF de una sola hoja, dividida en cuatro columnas y dos filas: arriba están las páginas 7, 6, 5 y 4 giradas 180°; abajo, las páginas 8, 1, 2 y 3. La primera es la portada y la octava, la contraportada.
+Cada zine parte de un PDF de una sola hoja, dividida en cuatro columnas y dos filas. Por defecto, arriba están las páginas 7, 6, 5 y 4 giradas 180°; abajo, las páginas 8, 1, 2 y 3. La primera es la portada y la octava, la contraportada.
 
 Instala las herramientas de procesamiento con `python -m pip install pymupdf pillow` y ejecuta:
 
@@ -61,9 +61,13 @@ Instala las herramientas de procesamiento con `python -m pip install pymupdf pil
 python scripts/procesar_zine.py zine-2026-12-13.pdf --title "Diciembre 2026" --margin none
 ```
 
-El nombre del PDF debe contener la fecha `AAAA-MM-DD`. El script genera las ocho imágenes y una copia del PDF en `zines/AAAA-MM-DD/`, y añade la entrada a `data/zines.json`. Por defecto recorta los bordes blancos de la hoja; usa `--margin none` cuando no tenga márgenes o para conservarlos. Revisa las ocho imágenes antes de publicar, especialmente si el fondo es blanco o casi blanco. El script no sobrescribe zines existentes.
+El nombre del PDF debe contener la fecha `AAAA-MM-DD`. Si la hoja tiene otro orden, añade `--order "1,2,3,4,5,6,7,8"` sustituyendo los números por el orden real: primero la fila superior, de izquierda a derecha, y después la inferior. Deben aparecer las ocho páginas una sola vez. La fila superior sigue girándose 180°; si tu hoja tiene otra orientación, tendrás que prepararla antes de procesarla.
 
-En la web, abre la portada y pasa las páginas con los botones, las flechas del teclado, un toque o un deslizamiento. El PDF y las ocho páginas se pueden descargar desde el lector. Si el índice está vacío, la sección se oculta. Como el resto del sitio, el zine solo se publica al integrar los cambios en `axpm-cine`.
+El script genera las ocho imágenes y una copia del PDF en `zines/AAAA-MM-DD/`, y guarda el orden en `data/zines.json` para mostrar correctamente la hoja desplegada. Por defecto recorta los bordes blancos de la hoja; usa `--margin none` cuando no tenga márgenes o para conservarlos. Revisa las ocho imágenes antes de publicar, especialmente si el fondo es blanco o casi blanco. El script no sobrescribe zines existentes.
+
+En la web, pulsa la hoja desplegada para plegarla y abrir la revista. Pasa las páginas con los botones, las flechas del teclado, un toque o arrastrándolas. Al pulsar fuera o usar Escape, la hoja vuelve a desplegarse en el archivo. El PDF y las ocho páginas PNG se descargan debajo de la revista. Si el índice está vacío, la sección se oculta. Como el resto del sitio, el zine solo se publica al integrar los cambios en `axpm-cine`.
+
+La skill `.github/skills/gestionar-zines/SKILL.md` guía la preparación de zines nuevos, incluida la confirmación del orden y la comprobación de márgenes.
 
 ## Probar en local
 
@@ -74,3 +78,5 @@ python3 -m http.server 8000
 ```
 
 Después visita `http://localhost:8000`. La web se puede publicar como sitio estático con GitHub Pages.
+
+Para comprobar los gestos y las descargas del lector, abre `http://localhost:8000/tests/zines.html` mientras el servidor está activo.

@@ -36,6 +36,4 @@ El sitio muestra un botón para descargar la imagen y, cuando existe `pdf`, otro
 
 ## Añadir un zine
 
-Para un zine de una sola hoja con cuatro columnas y dos filas, consulta la sección «Añadir un zine» del README y usa `scripts/procesar_zine.py`. El nombre del PDF debe incluir la fecha `AAAA-MM-DD`; el script genera ocho PNG, copia el PDF en `zines/AAAA-MM-DD/` y actualiza `data/zines.json` sin sobrescribir entradas existentes.
-
-Comprueba visualmente el orden, la orientación y los bordes de las ocho páginas. Usa `--margin none` si la hoja no tiene márgenes blancos o si el recorte automático elimina contenido. Verifica el lector y sus descargas antes de integrar en `axpm-cine`.
+Usa la skill específica `.github/skills/gestionar-zines/SKILL.md`, que cubre la confirmación del orden, la detección de márgenes y la revisión del resultado.

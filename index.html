@@ -91,7 +91,6 @@
             <p class="eyebrow">Para guardar y compartir</p>
             <h2 id="zines-title">Nuestros zines<span>.</span></h2>
           </div>
-          <p>Un pequeño libro de cada encuentro.</p>
         </div>
         <p class="zines__status" role="status" hidden></p>
         <div class="zines__grid" id="zines-grid"></div>
@@ -108,11 +107,12 @@
 
     <dialog class="poster-reveal" id="poster-reveal"></dialog>
     <dialog class="zine-dialog" id="zine-dialog" aria-labelledby="zine-dialog-title">
-      <div class="zine-dialog__header">
-        <h2 id="zine-dialog-title"></h2>
-        <button type="button" class="zine-dialog__close" aria-label="Cerrar el zine">✕</button>
+      <h2 class="zine-dialog__title" id="zine-dialog-title"></h2>
+      <div class="zine-controls">
+        <button type="button" class="zine-controls__previous" aria-label="Página anterior">←</button>
+        <span class="zine-controls__position" aria-live="polite"></span>
+        <button type="button" class="zine-controls__next" aria-label="Página siguiente" autofocus>→</button>
       </div>
-      <p class="zine-dialog__hint">Desliza, toca una página o usa las flechas para pasar.</p>
       <div class="zine-stage" aria-label="Páginas del zine">
         <div class="zine-book">
           <div class="zine-book__page zine-book__page--left"></div>
@@ -123,15 +123,13 @@
           </div>
         </div>
       </div>
-      <div class="zine-controls">
-        <button type="button" class="zine-controls__previous" aria-label="Página anterior">←</button>
-        <span class="zine-controls__position" aria-live="polite"></span>
-        <button type="button" class="zine-controls__next" aria-label="Página siguiente">→</button>
+      <div class="zine-dialog__downloads">
+        <a class="poster-card__download zine-dialog__pdf" download>↓ Descargar PDF</a>
+        <details class="zine-dialog__pages">
+          <summary class="poster-card__download poster-card__download--secondary">↓ Páginas PNG</summary>
+          <div class="zine-dialog__page-links"></div>
+        </details>
       </div>
-      <details class="zine-downloads">
-        <summary>Descargar el zine</summary>
-        <div class="zine-downloads__links"></div>
-      </details>
     </dialog>
   </body>
 </html>

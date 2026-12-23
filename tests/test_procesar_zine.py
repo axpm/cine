@@ -1,8 +1,17 @@
+import argparse
+import contextlib
+import io
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
+import pymupdf
 from PIL import Image, ImageDraw
 
-from scripts.procesar_zine import parse_date, split_pages
+from scripts import procesar_zine
+from scripts.procesar_zine import parse_date, parse_order, split_pages
 
 
 class ZineProcessingTests(unittest.TestCase):
@@ -31,12 +40,52 @@ class ZineProcessingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             split_pages(Image.new("RGB", (40, 20), "white"), "auto")
 
+    def test_custom_order_and_validation(self):
+        image = Image.new("RGB", (40, 20))
+        draw = ImageDraw.Draw(image)
+        for index in range(8):
+            row, column = divmod(index, 4)
+            draw.rectangle((column * 10, row * 10, column * 10 + 9, row * 10 + 9),
+                           fill=(index * 20, 0, 0))
+        order = parse_order("1,2,3,4,5,6,7,8")
+        self.assertEqual([page.getpixel((5, 5))[0] for page in split_pages(image, "none", order)],
+                         list(range(0, 160, 20)))
+        for invalid in ("1,2,3,4,5,6,7,7", "1,2,3", "1,2,3,4,5,6,7,x"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                parse_order(invalid)
+
     def test_filename_date(self):
         self.assertEqual(parse_date("zine-2026-12-13.pdf"), "2026-12-13")
         with self.assertRaises(ValueError):
             parse_date("zine-2026-02-30.pdf")
         with self.assertRaises(ValueError):
             parse_date("zine.pdf")
+
+    def test_command_saves_custom_layout_and_numbered_pages(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "data").mkdir()
+            pdf = root / "zine-2026-01-02.pdf"
+            with pymupdf.open() as document:
+                sheet = document.new_page(width=40, height=20)
+                for index in range(8):
+                    row, column = divmod(index, 4)
+                    sheet.draw_rect(
+                        pymupdf.Rect(column * 10, row * 10, (column + 1) * 10, (row + 1) * 10),
+                        color=None, fill=(index / 8, 0, 0),
+                    )
+                document.save(pdf)
+            argv = ["procesar_zine.py", str(pdf), "--title", "Prueba", "--margin", "none",
+                    "--order", "1,2,3,4,5,6,7,8"]
+            with patch.object(procesar_zine, "ROOT", root), patch("sys.argv", argv), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                procesar_zine.main()
+            entry = json.loads((root / "data" / "zines.json").read_text(encoding="utf-8"))[0]
+            self.assertEqual(entry["layout"], list(range(1, 9)))
+            with Image.open(root / entry["pages"][0]) as first:
+                self.assertEqual(first.getpixel((10, 10)), (0, 0, 0))
+            with Image.open(root / entry["pages"][7]) as last:
+                self.assertGreater(last.getpixel((10, 10))[0], 200)
 
 
 if __name__ == "__main__":
