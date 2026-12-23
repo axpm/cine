@@ -861,7 +861,7 @@ p {
 }
 
 .poster-reveal.is-closing::backdrop {
-  animation: poster-backdrop-close .42s ease both;
+  animation: poster-backdrop-close .36s ease both;
 }
 
 .poster-reveal .poster-card {
@@ -872,7 +872,7 @@ p {
 .poster-reveal .poster-card.is-returning {
   animation: none;
   transform: var(--return-transform);
-  transition: transform .42s cubic-bezier(.35, .1, .7, .3);
+  transition: transform .36s cubic-bezier(.35, .1, .7, .3);
 }
 
 .poster-reveal .poster-card__meta {

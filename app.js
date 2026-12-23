@@ -412,7 +412,7 @@ function createCard(session, isLatest) {
         const targetHeight = targetWidth * 4 / 3;
         const deltaX = slot.left + targetWidth / 2 - (start.left + start.width / 2);
         const deltaY = slot.top + targetHeight / 2 - (start.top + start.height / 2);
-        const returnTransition = waitForTransition(card, "transform", 550);
+        const returnTransition = waitForTransition(card, "transform", 500);
         card.classList.add("is-returning");
         card.style.setProperty("--return-transform", "translate(0px, 0px) scale(1)");
         void card.offsetWidth;
