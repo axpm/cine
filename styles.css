@@ -13,7 +13,7 @@
   --line: rgba(29, 59, 139, .18);
   --font-display: "Bricolage Grotesque", sans-serif;
   --font-body: "Bricolage Grotesque", sans-serif;
-  --poster-shine-opacity: .38;
+  --poster-shine-opacity: .85;
 }
 
 * {
@@ -591,6 +591,31 @@ p {
   transform: translateZ(0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--flip-rotation, 360deg)) scale(1);
 }
 
+/* Peek: un pequeño giro al pasar el cursor indica que el cartel se puede girar */
+.poster-card__flip-inner {
+  rotate: 0 1 0 0deg;
+  transition: transform .65s cubic-bezier(.2, .75, .25, 1), rotate .45s cubic-bezier(.2, .75, .25, 1);
+}
+
+@media (hover: hover) {
+  .poster-card:not(.is-flipped):not(.is-closing):not(.is-returning):hover .poster-card__flip-inner {
+    rotate: 0 1 0 -16deg;
+  }
+}
+
+.poster-card:not(.is-flipped) .poster-card__flip.is-dragging .poster-card__flip-inner {
+  rotate: 0 1 0 0deg;
+}
+
+@keyframes card-peek {
+  0%, 100% { rotate: 0 1 0 0deg; }
+  40%, 60% { rotate: 0 1 0 -18deg; }
+}
+
+.poster-card--reveal.is-visible:not(.is-flipped) .poster-card__flip-inner {
+  animation: card-peek 1.1s .5s cubic-bezier(.4, 0, .2, 1) 1;
+}
+
 .poster-card__edge {
   position: absolute;
   pointer-events: none;
@@ -653,6 +678,7 @@ p {
 
 .poster-card__front {
   display: block;
+  scroll-margin-top: 24px;
   padding: 0;
   background:
     radial-gradient(circle at 85% 12%, var(--green) 0 13%, transparent 13.2%),
@@ -669,9 +695,26 @@ p {
   pointer-events: none;
   opacity: var(--poster-shine-opacity);
   background:
-    radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 35%), rgba(255, 255, 255, .8), transparent 42%),
-    linear-gradient(120deg, transparent 30%, rgba(128, 222, 255, .35) 42%, rgba(255, 255, 255, .7) 50%, rgba(255, 174, 218, .35) 58%, transparent 70%);
-  mix-blend-mode: screen;
+    radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 35%), rgba(255, 255, 255, .45), transparent 45%),
+    linear-gradient(
+      115deg,
+      transparent calc(var(--shine-x, 50%) - 22%),
+      rgba(255, 255, 255, .5) var(--shine-x, 50%),
+      transparent calc(var(--shine-x, 50%) + 22%)
+    );
+  mix-blend-mode: normal;
+  transition: opacity .3s ease;
+}
+
+.poster-reveal .poster-card__front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .22;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
 }
 
 .poster-card__image {
@@ -1407,6 +1450,14 @@ code {
   }
 }
 
+/* Dispositivos táctiles (móvil/tablet): se gira deslizando, sin botón */
+@media (hover: none) and (pointer: coarse) {
+  .poster-card__flip-front,
+  .poster-card__flip-back {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1420,6 +1471,10 @@ code {
   .motion-ready .poster-card--reveal {
     opacity: 1;
     translate: none;
+  }
+
+  .poster-card--reveal.is-visible .poster-card__flip-inner {
+    animation: none;
   }
 
   [data-parallax] {
