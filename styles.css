@@ -223,6 +223,27 @@ p {
   font-size: 1.45rem;
 }
 
+.doodle {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.doodle--ticket {
+  width: 112px;
+  right: 30%;
+  bottom: 82px;
+  transform: rotate(-11deg);
+  filter: drop-shadow(4px 5px 0 rgba(191, 121, 177, .55));
+}
+
+.doodle--orbit {
+  width: 104px;
+  top: 145px;
+  right: 5%;
+  transform: rotate(12deg);
+}
+
 .masthead__note {
   position: absolute;
   right: 13%;
@@ -280,6 +301,13 @@ p {
   gap: 20px;
   max-width: 1080px;
   margin: 0 auto 34px;
+}
+
+.doodle--flower {
+  width: 68px;
+  top: 26px;
+  right: max(28px, calc((100% - 1060px) / 2));
+  transform: rotate(-12deg);
 }
 
 .archive__heading h2 {
@@ -839,6 +867,22 @@ code {
     right: 45%;
     bottom: 6px;
     font-size: 1rem;
+  }
+
+  .doodle--ticket {
+    width: 82px;
+    right: 5%;
+    bottom: 91px;
+  }
+
+  .doodle--orbit {
+    display: none;
+  }
+
+  .doodle--flower {
+    width: 40px;
+    top: 72px;
+    right: 14px;
   }
 
   .masthead__note {
