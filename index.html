@@ -4,8 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f4ee">
-    <meta name="description" content="Carteles, peliculas elegidas y candidatas del club de cine cine.">
+    <meta name="description" content="Carteles, películas elegidas y candidatas del club de cine cine.">
     <title>cine. — archivo de carteles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
@@ -14,6 +17,8 @@
     <header class="masthead">
       <span class="corner-shape corner-shape--green" aria-hidden="true"></span>
       <span class="corner-shape corner-shape--blue" aria-hidden="true"></span>
+      <span class="corner-shape corner-shape--pink" aria-hidden="true"></span>
+      <span class="corner-shape corner-shape--yellow" aria-hidden="true"></span>
       <div class="masthead__inner">
         <a class="wordmark" href="./" aria-label="cine., inicio">cine<span>.</span></a>
         <p class="masthead__tag">Un club. Muchas miradas. <span aria-hidden="true">✳</span></p>
@@ -61,9 +66,10 @@
           <a class="download-button" id="download-button" download>
             <span aria-hidden="true">↓</span> Descargar cartel
           </a>
+          <p class="poster-note" id="poster-note" hidden></p>
         </div>
         <div class="dialog-content">
-          <p class="eyebrow dialog-date" id="dialog-date"></p>
+          <p class="eyebrow dialog-date">Cineclub · archivo mensual</p>
           <h2 id="dialog-title"></h2>
           <section class="film-choice" aria-labelledby="selected-heading">
             <p class="eyebrow" id="selected-heading">La elegida</p>

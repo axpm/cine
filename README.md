@@ -4,14 +4,16 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
 
 ## Añadir una sesión
 
-1. Copia el cartel a `posters/`, preferiblemente en JPG o WebP y con un nombre sencillo, por ejemplo `sesion-01.jpg`.
+1. Copia el cartel a `posters/`, en JPG, PNG o WebP y con un nombre sencillo, por ejemplo `sesion-01.jpg`.
 2. Añade una entrada al array de `data/sessions.json`:
 
 ```json
 {
-  "id": "sesion-01",
-  "date": "2026-10-24",
+  "id": "2026-11",
+  "title": "Noviembre 2026",
+  "date": "2026-11-01",
   "poster": "posters/sesion-01.jpg",
+  "posterIsMockup": false,
   "selected": {
     "title": "Una película elegida",
     "letterboxd": "https://letterboxd.com/film/una-pelicula-elegida/"
@@ -29,13 +31,15 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
 }
 ```
 
-3. Guarda el JSON y sube ambos archivos al repositorio. La sesión más reciente aparece primero; al abrir su tarjeta se puede descargar el cartel, ver la elegida y consultar las candidatas.
+3. Guarda el JSON y sube ambos archivos al repositorio. Usa el mes y el año como `title` y el primer día del mes en `date`. La sesión más reciente aparece primero; al abrir su tarjeta se puede descargar el cartel, ver la elegida y consultar las candidatas.
 
 La película elegida debe aparecer también en `candidates`. Las fechas usan el formato `AAAA-MM-DD` y los enlaces deben ser direcciones HTTPS de Letterboxd. Para que el archivo JSON siga siendo válido, separa cada entrada con una coma, pero no pongas una coma después de la última.
 
+Si todavía no tienes el cartel definitivo, puedes marcar `posterIsMockup` como `true` y añadir una nota opcional en `posterNote`. En la web se identificará como provisional y el botón descargará una copia con el nombre de la sesión.
+
 ## Probar en local
 
-Abre una terminal en la raiz del repositorio y ejecuta:
+Abre una terminal en la raíz del repositorio y ejecuta:
 
 ```sh
 python3 -m http.server 8000

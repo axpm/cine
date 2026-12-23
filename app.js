@@ -5,18 +5,12 @@ const emptyState = document.querySelector("#empty-state");
 const dialog = document.querySelector("#session-dialog");
 const dialogClose = document.querySelector("#dialog-close");
 const dialogPoster = document.querySelector("#dialog-poster");
+const posterNote = document.querySelector("#poster-note");
 const downloadButton = document.querySelector("#download-button");
-const dialogDate = document.querySelector("#dialog-date");
 const dialogTitle = document.querySelector("#dialog-title");
 const selectedFilm = document.querySelector("#selected-film");
 const candidateList = document.querySelector("#candidate-list");
 const candidateCount = document.querySelector("#candidate-count");
-
-const dateFormatter = new Intl.DateTimeFormat("es", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
 
 function isLetterboxdUrl(value) {
   try {
@@ -29,14 +23,17 @@ function isLetterboxdUrl(value) {
 
 function validateFilm(film, location) {
   if (!film || typeof film.title !== "string" || !film.title.trim() || !isLetterboxdUrl(film.letterboxd)) {
-    throw new Error(`${location}: cada pelicula necesita titulo y un enlace HTTPS de Letterboxd.`);
+    throw new Error(`${location}: cada película necesita título y un enlace HTTPS de Letterboxd.`);
   }
 }
 
 function validateSession(session, index) {
-  const location = `Sesion ${index + 1}`;
+  const location = `Sesión ${index + 1}`;
   if (!session || typeof session.id !== "string" || !session.id.trim()) {
     throw new Error(`${location}: falta un identificador.`);
+  }
+  if (typeof session.title !== "string" || !session.title.trim()) {
+    throw new Error(`${location}: falta el título mensual.`);
   }
   const parsedDate = typeof session.date === "string" ? new Date(`${session.date}T00:00:00`) : null;
   if (!parsedDate || !/^\d{4}-\d{2}-\d{2}$/.test(session.date) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== session.date) {
@@ -45,25 +42,27 @@ function validateSession(session, index) {
   if (typeof session.poster !== "string" || !session.poster.startsWith("posters/") || session.poster.includes("..")) {
     throw new Error(`${location}: el cartel debe estar dentro de la carpeta posters/.`);
   }
-  validateFilm(session.selected, `${location}, pelicula elegida`);
+  if (session.posterIsMockup !== undefined && typeof session.posterIsMockup !== "boolean") {
+    throw new Error(`${location}: posterIsMockup debe ser verdadero o falso.`);
+  }
+  if (session.posterNote !== undefined && typeof session.posterNote !== "string") {
+    throw new Error(`${location}: la nota del cartel debe ser texto.`);
+  }
+  validateFilm(session.selected, `${location}, película elegida`);
   if (!Array.isArray(session.candidates) || session.candidates.length === 0) {
-    throw new Error(`${location}: anade al menos una pelicula candidata.`);
+    throw new Error(`${location}: añade al menos una película candidata.`);
   }
   session.candidates.forEach((film, filmIndex) => validateFilm(film, `${location}, candidata ${filmIndex + 1}`));
   if (!session.candidates.some((film) => film.letterboxd === session.selected.letterboxd)) {
-    throw new Error(`${location}: incluye la pelicula elegida tambien en la lista de candidatas.`);
+    throw new Error(`${location}: incluye la película elegida también en la lista de candidatas.`);
   }
-}
-
-function formatDate(date) {
-  return dateFormatter.format(new Date(`${date}T00:00:00`));
 }
 
 function createCard(session) {
   const button = document.createElement("button");
   button.className = "poster-card";
   button.type = "button";
-  button.setAttribute("aria-label", `Ver cartel y peliculas de ${session.selected.title}, ${formatDate(session.date)}`);
+  button.setAttribute("aria-label", `Ver cartel de ${session.title}. Película elegida: ${session.selected.title}`);
 
   const imageWrap = document.createElement("span");
   imageWrap.className = "poster-card__image-wrap";
@@ -71,27 +70,30 @@ function createCard(session) {
   const image = document.createElement("img");
   image.className = "poster-card__image";
   image.src = session.poster;
-  image.alt = `Cartel de la sesion del ${formatDate(session.date)}`;
+  image.alt = `Cartel de ${session.title}`;
   image.loading = "lazy";
   imageWrap.append(image);
 
   const badge = document.createElement("span");
   badge.className = "poster-card__badge";
-  badge.textContent = "La elegida";
+  if (session.posterIsMockup) {
+    badge.classList.add("poster-card__badge--mockup");
+  }
+  badge.textContent = session.posterIsMockup ? "Mockup temporal" : "Cartel del mes";
   imageWrap.append(badge);
 
   const meta = document.createElement("span");
   meta.className = "poster-card__meta";
 
+  const month = document.createElement("span");
+  month.className = "poster-card__month";
+  month.textContent = session.title;
+
   const film = document.createElement("span");
   film.className = "poster-card__film";
   film.textContent = session.selected.title;
 
-  const date = document.createElement("span");
-  date.className = "poster-card__date";
-  date.textContent = formatDate(session.date);
-
-  meta.append(film, date);
+  meta.append(month, film);
   button.append(imageWrap, meta);
   button.addEventListener("click", () => openSession(session));
   return button;
@@ -121,11 +123,14 @@ function createCandidate(film) {
 function openSession(session) {
   const selected = session.selected;
   dialogPoster.src = session.poster;
-  dialogPoster.alt = `Cartel de la sesion para ${selected.title}`;
+  dialogPoster.alt = `Cartel de ${session.title}`;
   downloadButton.href = session.poster;
-  downloadButton.download = session.poster.split("/").pop();
-  dialogDate.textContent = formatDate(session.date);
-  dialogTitle.textContent = selected.title;
+  downloadButton.download = session.posterIsMockup
+    ? `${session.id}-cartel.png`
+    : session.poster.split("/").pop();
+  dialogTitle.textContent = session.title;
+  posterNote.hidden = !session.posterNote;
+  posterNote.textContent = session.posterNote ?? "";
 
   const selectedTitle = selectedFilm.querySelector(".selected-film__title");
   selectedTitle.textContent = selected.title;
@@ -162,7 +167,7 @@ async function loadSessions() {
     sessions.sort((a, b) => b.date.localeCompare(a.date));
 
     grid.replaceChildren(...sessions.map(createCard));
-    count.textContent = `${sessions.length} ${sessions.length === 1 ? "sesion" : "sesiones"}`;
+    count.textContent = `${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"}`;
     emptyState.hidden = sessions.length > 0;
     status.textContent = "";
   } catch (error) {

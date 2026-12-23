@@ -1,1 +1,60 @@
-[]
+[
+  {
+    "id": "2026-12",
+    "title": "Diciembre 2026",
+    "date": "2026-12-01",
+    "poster": "posters/diciembre-2026.png",
+    "selected": {
+      "title": "Oh, Hi! (2025) — Sophie Brooks",
+      "letterboxd": "https://letterboxd.com/film/oh-hi-2025/"
+    },
+    "candidates": [
+      {
+        "title": "Zodiac (2007) — David Fincher",
+        "letterboxd": "https://letterboxd.com/film/zodiac/"
+      },
+      {
+        "title": "Eternity (2025) — David Freyne",
+        "letterboxd": "https://letterboxd.com/film/eternity-2025/"
+      },
+      {
+        "title": "Oh, Hi! (2025) — Sophie Brooks",
+        "letterboxd": "https://letterboxd.com/film/oh-hi-2025/"
+      },
+      {
+        "title": "A Self-Induced Hallucination (2018) — Jane Schoenbrun",
+        "letterboxd": "https://letterboxd.com/film/a-self-induced-hallucination/"
+      }
+    ]
+  },
+  {
+    "id": "2026-11",
+    "title": "Noviembre 2026",
+    "date": "2026-11-01",
+    "poster": "posters/diciembre-2026.png",
+    "posterIsMockup": true,
+    "posterNote": "Mockup temporal con el cartel de diciembre. Se reemplazará cuando esté listo el cartel de noviembre.",
+    "selected": {
+      "title": "El odio (La Haine, 1995) — Mathieu Kassovitz",
+      "letterboxd": "https://letterboxd.com/film/la-haine/"
+    },
+    "candidates": [
+      {
+        "title": "El odio (La Haine, 1995) — Mathieu Kassovitz",
+        "letterboxd": "https://letterboxd.com/film/la-haine/"
+      },
+      {
+        "title": "La ascensión (Vosjozhdéniye, 1977) — Larisa Shepitko",
+        "letterboxd": "https://letterboxd.com/film/the-ascent/"
+      },
+      {
+        "title": "Beau tiene miedo (Beau Is Afraid, 2023) — Ari Aster",
+        "letterboxd": "https://letterboxd.com/film/beau-is-afraid/"
+      },
+      {
+        "title": "Sonata de otoño (Höstsonaten, 1978) — Ingmar Bergman",
+        "letterboxd": "https://letterboxd.com/film/autumn-sonata/"
+      }
+    ]
+  }
+]
