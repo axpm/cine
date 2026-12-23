@@ -712,19 +712,6 @@ code {
   color: var(--blue);
 }
 
-.candidate-link--selected {
-  background: #fff0bd;
-  font-weight: 700;
-}
-
-.candidate-link__status {
-  color: var(--green);
-  font-size: .66rem;
-  font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
 .candidate-link__arrow {
   color: var(--blue);
 }
