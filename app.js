@@ -323,11 +323,16 @@ function createCard(session, isLatest) {
   let openingAnimation;
   let gestureStart;
   let suppressClick = false;
+  let rotation = 0;
+  let lastDirection = 1;
 
-  function setFlipped(isFlipped) {
+  function setFlipped(isFlipped, direction = isFlipped ? 1 : -1) {
     if (isClosing) {
       return;
     }
+    lastDirection = direction;
+    rotation += direction * 180;
+    flipInner.style.setProperty("--flip-rotation", `${rotation}deg`);
     card.classList.toggle("is-flipped", isFlipped);
     front.inert = isFlipped;
     front.setAttribute("aria-hidden", String(isFlipped));
@@ -394,6 +399,8 @@ function createCard(session, isLatest) {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       if (card.classList.contains("is-flipped")) {
         const flipTransition = waitForTransition(flipInner, "transform", 800);
+        rotation += lastDirection * 180;
+        flipInner.style.setProperty("--flip-rotation", `${rotation}deg`);
         card.classList.add("is-closing");
         await flipTransition;
       }
@@ -421,7 +428,13 @@ function createCard(session, isLatest) {
     posterReveal.close();
     posterReveal.classList.remove("is-closing");
     posterReveal.removeAttribute("aria-label");
+    flipInner.style.transition = "none";
     card.classList.remove("is-flipped", "is-closing", "is-returning");
+    rotation = 0;
+    lastDirection = 1;
+    flipInner.style.removeProperty("--flip-rotation");
+    void flipInner.offsetWidth;
+    flipInner.style.removeProperty("transition");
     card.style.removeProperty("--return-transform");
     front.setAttribute("aria-expanded", "false");
     front.setAttribute("aria-label", `Abrir cartel de ${session.title}`);
@@ -481,7 +494,7 @@ function createCard(session, isLatest) {
     if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       suppressClick = true;
       window.setTimeout(() => { suppressClick = false; }, 0);
-      setFlipped(!card.classList.contains("is-flipped"));
+      setFlipped(!card.classList.contains("is-flipped"), Math.sign(dx));
     }
   });
   flip.addEventListener("pointercancel", () => {
