@@ -4,8 +4,8 @@
     "title": "Navidad 2026",
     "date": "2026-12-25",
     "location": "Sala Charlie",
-    "poster": "posters/2026-12-navidad.png",
-    "pdf": "posters/2026-12-navidad.pdf",
+    "poster": "posters/2026/12-navidad/2026-12-navidad.png",
+    "pdf": "posters/2026/12-navidad/2026-12-navidad.pdf",
     "selected": {
       "title": "Klaus (2019) — Sergio Pablos",
       "letterboxd": "https://letterboxd.com/film/klaus-2019/"
@@ -45,8 +45,8 @@
     "id": "2026-12",
     "title": "Diciembre 2026",
     "date": "2026-12-01",
-    "poster": "posters/2026-12-diciembre.png",
-    "pdf": "posters/2026-12-diciembre.pdf",
+    "poster": "posters/2026/12-diciembre/2026-12-diciembre.png",
+    "pdf": "posters/2026/12-diciembre/2026-12-diciembre.pdf",
     "selected": {
       "title": "Oh, Hi! (2025) — Sophie Brooks",
       "letterboxd": "https://letterboxd.com/film/oh-hi-2025/"
@@ -74,8 +74,8 @@
     "id": "2026-11",
     "title": "Noviembre 2026",
     "date": "2026-11-01",
-    "poster": "posters/2026-11-noviembre.png",
-    "pdf": "posters/2026-11-noviembre.pdf",
+    "poster": "posters/2026/11-noviembre/2026-11-noviembre.png",
+    "pdf": "posters/2026/11-noviembre/2026-11-noviembre.pdf",
     "selected": {
       "title": "El odio (La Haine, 1995) — Mathieu Kassovitz",
       "letterboxd": "https://letterboxd.com/film/la-haine/"

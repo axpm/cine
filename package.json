@@ -1,0 +1,13 @@
+{
+  "name": "cine-poster-archive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/validate-sessions.cjs",
+    "optimize:posters": "node scripts/optimize-posters.cjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

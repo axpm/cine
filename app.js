@@ -1,3 +1,5 @@
+import { validateSessions } from "./data/session-validation.mjs";
+
 const grid = document.querySelector("#poster-grid");
 const status = document.querySelector("#archive-status");
 const count = document.querySelector("#archive-count");
@@ -63,81 +65,6 @@ function setupMotion() {
   }
 }
 
-function isLetterboxdUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && (url.hostname === "letterboxd.com" || url.hostname === "www.letterboxd.com");
-  } catch {
-    return false;
-  }
-}
-
-function validateFilm(film, location) {
-  if (!film || typeof film.title !== "string" || !film.title.trim() || !isLetterboxdUrl(film.letterboxd)) {
-    throw new Error(`${location}: cada película necesita título y un enlace HTTPS de Letterboxd.`);
-  }
-}
-
-function isValidIsoDate(value) {
-  const match = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
-  if (!match) {
-    return false;
-  }
-
-  const [year, month, day] = match.slice(1).map(Number);
-  if (month < 1 || month > 12 || day < 1) {
-    return false;
-  }
-
-  const monthEnd = new Date(0);
-  monthEnd.setUTCFullYear(year, month, 0);
-  return day <= monthEnd.getUTCDate();
-}
-
-function validateSession(session, index) {
-  const location = `Sesión ${index + 1}`;
-  if (!session || typeof session.id !== "string" || !session.id.trim()) {
-    throw new Error(`${location}: falta un identificador.`);
-  }
-  if (typeof session.title !== "string" || !session.title.trim()) {
-    throw new Error(`${location}: falta el título mensual.`);
-  }
-  if (!isValidIsoDate(session.date)) {
-    throw new Error(`${location}: la fecha debe usar el formato AAAA-MM-DD.`);
-  }
-  if (typeof session.poster !== "string" || !/^posters\/\d{4}-(0[1-9]|1[0-2])-[a-z0-9]+(?:-[a-z0-9]+)*\.(jpe?g|png)$/i.test(session.poster)) {
-    throw new Error(`${location}: el cartel debe seguir el formato posters/AAAA-MM-mes.jpg o .png.`);
-  }
-  if (session.pdf !== undefined && (typeof session.pdf !== "string" || !/^posters\/[^/]+\.pdf$/i.test(session.pdf))) {
-    throw new Error(`${location}: el PDF debe ser un archivo PDF dentro de posters/.`);
-  }
-  const posterFilename = session.poster.split("/").pop();
-  const posterBasename = posterFilename.replace(/\.(jpe?g|png)$/i, "");
-  if (!posterBasename.startsWith(`${session.date.slice(0, 7)}-`)) {
-    throw new Error(`${location}: el nombre del cartel debe empezar por el año y mes de la sesión.`);
-  }
-  if (session.pdf !== undefined && session.pdf.split("/").pop().replace(/\.pdf$/i, "") !== posterBasename) {
-    throw new Error(`${location}: la imagen y el PDF deben compartir el mismo nombre base.`);
-  }
-  if (session.posterIsMockup !== undefined && typeof session.posterIsMockup !== "boolean") {
-    throw new Error(`${location}: posterIsMockup debe ser verdadero o falso.`);
-  }
-  if (session.posterNote !== undefined && typeof session.posterNote !== "string") {
-    throw new Error(`${location}: la nota del cartel debe ser texto.`);
-  }
-  if (session.location !== undefined && typeof session.location !== "string") {
-    throw new Error(`${location}: el lugar debe ser texto.`);
-  }
-  validateFilm(session.selected, `${location}, película elegida`);
-  if (!Array.isArray(session.candidates) || session.candidates.length === 0) {
-    throw new Error(`${location}: añade al menos una película candidata.`);
-  }
-  session.candidates.forEach((film, filmIndex) => validateFilm(film, `${location}, candidata ${filmIndex + 1}`));
-  if (!session.candidates.some((film) => film.letterboxd === session.selected.letterboxd)) {
-    throw new Error(`${location}: incluye la película elegida también en la lista de candidatas.`);
-  }
-}
-
 function createFilmLink(film, isSelected = false) {
   const link = document.createElement("a");
   link.className = isSelected ? "poster-card__selected-film" : "poster-card__candidate";
@@ -195,13 +122,17 @@ function renderNextEvent(session) {
     return;
   }
 
-  nextEventPoster.src = session.poster;
+  nextEventPoster.src = getPosterPreviewPath(session.poster);
   nextEventPoster.alt = `Cartel de ${session.title}`;
   nextEventTitle.textContent = session.title;
   nextEventDate.textContent = formatSessionDate(session.date);
   nextEventLocation.textContent = session.location?.trim() || "Por confirmar";
   nextEventFilm.textContent = session.selected.title;
   nextEvent.hidden = false;
+}
+
+function getPosterPreviewPath(posterPath) {
+  return posterPath.replace(/\.(jpe?g|png)$/i, "-preview.webp");
 }
 
 function createCard(session, isLatest) {
@@ -230,7 +161,8 @@ function createCard(session, isLatest) {
 
   const image = document.createElement("img");
   image.className = "poster-card__image";
-  image.src = session.poster;
+  image.src = getPosterPreviewPath(session.poster);
+  image.dataset.previewSrc = image.src;
   image.alt = `Cartel de ${session.title}`;
   image.loading = "lazy";
   image.draggable = false;
@@ -359,6 +291,7 @@ function createCard(session, isLatest) {
   function openCard() {
     if (!posterReveal.open) {
       const origin = flip.getBoundingClientRect();
+      image.src = session.poster;
       scrollPosition = { x: window.scrollX, y: window.scrollY };
       document.body.style.setProperty("--poster-scroll-top", `${-scrollPosition.y}px`);
       document.body.style.setProperty(
@@ -474,6 +407,7 @@ function createCard(session, isLatest) {
     if (placeholder?.isConnected) {
       placeholder.replaceWith(card);
     }
+    image.src = image.dataset.previewSrc;
     placeholder = null;
     isClosing = false;
     closeRevealedCard = null;
@@ -602,10 +536,7 @@ async function loadSessions() {
       throw new Error(`No se pudo cargar data/sessions.json (HTTP ${response.status}).`);
     }
     const sessions = await response.json();
-    if (!Array.isArray(sessions)) {
-      throw new Error("data/sessions.json debe contener una lista de sesiones.");
-    }
-    sessions.forEach(validateSession);
+    validateSessions(sessions);
     sessions.sort((a, b) => b.date.localeCompare(a.date));
 
     renderNextEvent(sessions[0]);
