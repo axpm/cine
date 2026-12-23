@@ -51,6 +51,20 @@ Si todavía no tienes el cartel definitivo, puedes marcar `posterIsMockup` como 
 
 La skill `gestionar-archivos-cine` está en `.github/skills/gestionar-archivos-cine/SKILL.md`. Indica el formato de los archivos, cómo añadir una sesión y cómo comprobar los cambios.
 
+## Añadir un zine
+
+Cada zine parte de un PDF de una sola hoja, dividida en cuatro columnas y dos filas: arriba están las páginas 7, 6, 5 y 4 giradas 180°; abajo, las páginas 8, 1, 2 y 3. La primera es la portada y la octava, la contraportada.
+
+Instala las herramientas de procesamiento con `python -m pip install pymupdf pillow` y ejecuta:
+
+```sh
+python scripts/procesar_zine.py zine-2026-12-13.pdf --title "Diciembre 2026" --margin none
+```
+
+El nombre del PDF debe contener la fecha `AAAA-MM-DD`. El script genera las ocho imágenes y una copia del PDF en `zines/AAAA-MM-DD/`, y añade la entrada a `data/zines.json`. Por defecto recorta los bordes blancos de la hoja; usa `--margin none` cuando no tenga márgenes o para conservarlos. Revisa las ocho imágenes antes de publicar, especialmente si el fondo es blanco o casi blanco. El script no sobrescribe zines existentes.
+
+En la web, abre la portada y pasa las páginas con los botones, las flechas del teclado, un toque o un deslizamiento. El PDF y las ocho páginas se pueden descargar desde el lector. Si el índice está vacío, la sección se oculta. Como el resto del sitio, el zine solo se publica al integrar los cambios en `axpm-cine`.
+
 ## Probar en local
 
 Abre una terminal en la raíz del repositorio y ejecuta:
