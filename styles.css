@@ -362,8 +362,9 @@ p {
   display: grid;
   grid-template-columns: 220px 1fr;
   align-items: center;
+  width: calc(100% - 64px);
   max-width: 1080px;
-  margin: 0 auto 62px;
+  margin: 64px auto;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -988,7 +989,8 @@ code {
 
   .next-event {
     grid-template-columns: 180px 1fr;
-    margin-bottom: 52px;
+    width: calc(100% - 52px);
+    margin: 53px auto;
   }
 
   .next-event__poster {
@@ -1126,6 +1128,8 @@ code {
 
   .next-event {
     grid-template-columns: 1fr;
+    width: calc(100% - 40px);
+    margin: 46px auto;
     box-shadow: 5px 5px 0 var(--yellow);
   }
 

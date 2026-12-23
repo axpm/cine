@@ -34,7 +34,7 @@
       </div>
     </header>
 
-    <main id="archivo" class="archive">
+    <main>
       <section class="next-event" id="next-event" aria-labelledby="next-event-title" hidden>
         <div class="next-event__poster">
           <img id="next-event-poster" alt="">
@@ -59,24 +59,26 @@
         </div>
       </section>
 
-      <div class="archive__heading">
-        <div>
-          <p class="eyebrow">La colección</p>
-          <h2>Nuestros carteles<span>.</span></h2>
+      <section id="archivo" class="archive" aria-labelledby="archive-title">
+        <div class="archive__heading">
+          <div>
+            <p class="eyebrow">La colección</p>
+            <h2 id="archive-title">Nuestros carteles<span>.</span></h2>
+          </div>
+          <p class="archive__count" id="archive-count" aria-live="polite"></p>
         </div>
-        <p class="archive__count" id="archive-count" aria-live="polite"></p>
-      </div>
-      <span class="archive-float archive-float--star" data-parallax="0.014" aria-hidden="true">✳</span>
-      <span class="archive-float archive-float--ring" data-parallax="0.02" aria-hidden="true"></span>
-      <p class="archive__status" id="archive-status" role="status">Cargando el archivo...</p>
-      <section class="poster-grid" id="poster-grid" aria-label="Carteles de las sesiones"></section>
-      <div class="empty-state" id="empty-state" hidden>
-        <span class="empty-state__star" aria-hidden="true">✳</span>
-        <p class="eyebrow">La primera página está en blanco</p>
-        <h3>El siguiente cartel<br>puede ser el primero.</h3>
-        <p>Sube un cartel a <code>posters/</code> y añade la sesión a <code>data/sessions.json</code>.</p>
-      </div>
-      <span class="archive-float archive-float--dot" data-parallax="0.012" aria-hidden="true"></span>
+        <span class="archive-float archive-float--star" data-parallax="0.014" aria-hidden="true">✳</span>
+        <span class="archive-float archive-float--ring" data-parallax="0.02" aria-hidden="true"></span>
+        <p class="archive__status" id="archive-status" role="status">Cargando el archivo...</p>
+        <section class="poster-grid" id="poster-grid" aria-label="Carteles de las sesiones"></section>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-state__star" aria-hidden="true">✳</span>
+          <p class="eyebrow">La primera página está en blanco</p>
+          <h3>El siguiente cartel<br>puede ser el primero.</h3>
+          <p>Sube un cartel a <code>posters/</code> y añade la sesión a <code>data/sessions.json</code>.</p>
+        </div>
+        <span class="archive-float archive-float--dot" data-parallax="0.012" aria-hidden="true"></span>
+      </section>
     </main>
 
     <footer class="site-footer">
