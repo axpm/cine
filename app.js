@@ -55,11 +55,19 @@ function validateSession(session, index) {
   if (!isValidIsoDate(session.date)) {
     throw new Error(`${location}: la fecha debe usar el formato AAAA-MM-DD.`);
   }
-  if (typeof session.poster !== "string" || !/^posters\/[^/]+\.(jpe?g|png)$/i.test(session.poster)) {
-    throw new Error(`${location}: el cartel debe ser un archivo JPG o PNG dentro de posters/.`);
+  if (typeof session.poster !== "string" || !/^posters\/\d{4}-(0[1-9]|1[0-2])-[a-z0-9]+(?:-[a-z0-9]+)*\.(jpe?g|png)$/i.test(session.poster)) {
+    throw new Error(`${location}: el cartel debe seguir el formato posters/AAAA-MM-mes.jpg o .png.`);
   }
   if (session.pdf !== undefined && (typeof session.pdf !== "string" || !/^posters\/[^/]+\.pdf$/i.test(session.pdf))) {
     throw new Error(`${location}: el PDF debe ser un archivo PDF dentro de posters/.`);
+  }
+  const posterFilename = session.poster.split("/").pop();
+  const posterBasename = posterFilename.replace(/\.(jpe?g|png)$/i, "");
+  if (!posterBasename.startsWith(`${session.date.slice(0, 7)}-`)) {
+    throw new Error(`${location}: el nombre del cartel debe empezar por el año y mes de la sesión.`);
+  }
+  if (session.pdf !== undefined && session.pdf.split("/").pop().replace(/\.pdf$/i, "") !== posterBasename) {
+    throw new Error(`${location}: la imagen y el PDF deben compartir el mismo nombre base.`);
   }
   if (session.posterIsMockup !== undefined && typeof session.posterIsMockup !== "boolean") {
     throw new Error(`${location}: posterIsMockup debe ser verdadero o falso.`);

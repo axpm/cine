@@ -11,7 +11,7 @@ Usa esta skill cuando se pidan añadir o actualizar un cartel, una sesión o sus
 
 - El sitio es estático y se publica con GitHub Pages. No tiene un servidor que pueda recibir subidas desde un formulario de administración.
 - Los archivos se guardan en `posters/`; los datos de cada sesión, en el array de `data/sessions.json`.
-- La imagen del cartel es obligatoria y debe ser JPG/JPEG o PNG. El PDF es opcional. Ambos formatos pueden tener la misma base de nombre, por ejemplo `2026-11.jpg` y `2026-11.pdf`.
+- La imagen del cartel es obligatoria y debe ser JPG/JPEG o PNG. El PDF es opcional. Usa el formato `AAAA-MM-mes` para ambos y conserva la misma base de nombre, por ejemplo `2026-11-noviembre.png` y `2026-11-noviembre.pdf`. Para eventos especiales, usa el mes de la sesión y el nombre del evento, por ejemplo `2026-12-navidad.png` y `2026-12-navidad.pdf`.
 - Los archivos se publican al confirmar los cambios en GitHub. No crees un panel, credenciales, tokens ni un backend para subirlos.
 
 ## Añadir o actualizar una sesión
@@ -22,11 +22,11 @@ Usa esta skill cuando se pidan añadir o actualizar un cartel, una sesión o sus
    - `id`: identificador único, recomendado `AAAA-MM`.
    - `title`: mes y año, por ejemplo `Noviembre 2026`.
    - `date`: primer día del mes en `AAAA-MM-DD`.
-   - `poster`: ruta relativa a la imagen, por ejemplo `posters/2026-11.jpg`.
-   - `pdf`: ruta relativa al PDF, por ejemplo `posters/2026-11.pdf`; omite la propiedad si no hay PDF.
+   - `poster`: ruta relativa a la imagen, por ejemplo `posters/2026-11-noviembre.png`. El prefijo `AAAA-MM` debe coincidir con el año y mes de `date`.
+   - `pdf`: ruta relativa al PDF, por ejemplo `posters/2026-11-noviembre.pdf`; omite la propiedad si no hay PDF. Su nombre base debe coincidir con el de `poster`.
    - Conserva `selected`, `candidates` y cualquier otro campo requerido por el formato existente. No inventes títulos ni enlaces de Letterboxd.
 4. Mantén el JSON válido y respeta el orden y estilo de las entradas existentes.
-5. Comprueba que las extensiones y rutas son correctas, que cada ruta apunta a un archivo presente y que el JSON se puede analizar. Ejecuta `node --check app.js` si cambiaste código.
+5. Comprueba que las extensiones y rutas son correctas, que cada ruta apunta a un archivo presente, que imagen y PDF comparten nombre base y que el JSON se puede analizar. Ejecuta `node --check app.js` si cambiaste código.
 6. Resume qué archivos y datos se añadieron o cambiaron. No afirmes que están publicados: GitHub Pages los servirá después de que los cambios se integren en la rama publicada.
 
 ## Formato de descarga en la web

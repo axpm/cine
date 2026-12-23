@@ -4,7 +4,7 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
 
 ## Añadir una sesión
 
-1. Sube a `posters/` la imagen JPG o PNG del cartel y, si la tienes, su versión PDF. Usa el mismo nombre base, por ejemplo `2026-11.jpg` y `2026-11.pdf`.
+1. Sube a `posters/` la imagen JPG o PNG del cartel y, si la tienes, su versión PDF. Nombra ambos con `AAAA-MM-mes` y usa el mismo nombre base, por ejemplo `2026-11-noviembre.png` y `2026-11-noviembre.pdf`. Para eventos especiales, usa el mes y el nombre del evento, como `2026-12-navidad.png` y `2026-12-navidad.pdf`.
 2. Añade una entrada al array de `data/sessions.json`:
 
 ```json
@@ -12,8 +12,8 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
   "id": "2026-11",
   "title": "Noviembre 2026",
   "date": "2026-11-01",
-  "poster": "posters/2026-11.jpg",
-  "pdf": "posters/2026-11.pdf",
+  "poster": "posters/2026-11-noviembre.png",
+  "pdf": "posters/2026-11-noviembre.pdf",
   "posterIsMockup": false,
   "selected": {
     "title": "Una película elegida",
@@ -32,7 +32,7 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
 }
 ```
 
-3. Guarda los archivos y el JSON en el repositorio. El campo `poster` es obligatorio y debe apuntar a un JPG o PNG; `pdf` es opcional y, si se incluye, debe apuntar a un PDF en `posters/`. Al abrir la tarjeta, cada archivo disponible tendrá su propio botón de descarga.
+3. Guarda los archivos y el JSON en el repositorio. El campo `poster` es obligatorio y debe apuntar a un JPG o PNG; `pdf` es opcional y, si se incluye, debe apuntar a un PDF en `posters/` con el mismo nombre base que la imagen. El prefijo `AAAA-MM` debe coincidir con la fecha de la sesión. Al abrir la tarjeta, cada archivo disponible tendrá su propio botón de descarga.
 
 Para publicar los archivos, súbelos al repositorio con GitHub o Git y confirma los cambios. GitHub Pages no ofrece almacenamiento ni subida de archivos en tiempo real; un panel de administración requeriría un servicio adicional con autenticación.
 
