@@ -326,13 +326,16 @@ function createCard(session, isLatest) {
   let rotation = 0;
   let lastDirection = 1;
 
-  function setFlipped(isFlipped, direction = isFlipped ? 1 : -1) {
+  function setFlipped(isFlipped, direction = isFlipped ? 1 : -1, targetRotation = rotation + direction * 180) {
     if (isClosing) {
       return;
     }
-    lastDirection = direction;
-    rotation += direction * 180;
+    if (targetRotation !== rotation) {
+      lastDirection = Math.sign(targetRotation - rotation);
+    }
+    rotation = targetRotation;
     flipInner.style.setProperty("--flip-rotation", `${rotation}deg`);
+    flipInner.style.removeProperty("--tilt-x");
     card.classList.toggle("is-flipped", isFlipped);
     front.inert = isFlipped;
     front.setAttribute("aria-hidden", String(isFlipped));
@@ -391,6 +394,8 @@ function createCard(session, isLatest) {
     isClosing = true;
     gestureStart = null;
     flip.classList.remove("is-dragging");
+    flipInner.style.removeProperty("--tilt-x");
+    flipInner.style.setProperty("--flip-rotation", `${rotation}deg`);
     if (openingAnimation) {
       openingAnimation.finish();
       openingAnimation = null;
@@ -433,6 +438,7 @@ function createCard(session, isLatest) {
     rotation = 0;
     lastDirection = 1;
     flipInner.style.removeProperty("--flip-rotation");
+    flipInner.style.removeProperty("--tilt-x");
     void flipInner.offsetWidth;
     flipInner.style.removeProperty("transition");
     card.style.removeProperty("--return-transform");
@@ -469,18 +475,31 @@ function createCard(session, isLatest) {
     if (posterReveal.open && !isClosing && event.isPrimary && event.button === 0 &&
         !event.target.closest(".poster-card__flip-front, .poster-card__flip-back") &&
         !(event.pointerType === "mouse" && event.target.closest(".poster-card__back a"))) {
-      gestureStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      gestureStart = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        active: false,
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
     }
   });
   flip.addEventListener("pointermove", (event) => {
-    if (!gestureStart || gestureStart.id !== event.pointerId || event.pointerType !== "mouse") {
+    if (!gestureStart || gestureStart.id !== event.pointerId) {
       return;
     }
     const dx = event.clientX - gestureStart.x;
     const dy = event.clientY - gestureStart.y;
-    if (Math.abs(dx) >= 10 && Math.abs(dx) > Math.abs(dy) * 1.5 && !flip.hasPointerCapture(event.pointerId)) {
-      flip.setPointerCapture(event.pointerId);
+    if (!gestureStart.active && Math.hypot(dx, dy) >= 10) {
+      gestureStart.active = true;
+      if (!flip.hasPointerCapture(event.pointerId)) {
+        flip.setPointerCapture(event.pointerId);
+      }
       flip.classList.add("is-dragging");
+    }
+    if (gestureStart.active && !gestureStart.reducedMotion) {
+      flipInner.style.setProperty("--flip-rotation", `${rotation + dx * 1.5}deg`);
+      flipInner.style.setProperty("--tilt-x", `${Math.max(-35, Math.min(35, -dy * 0.3))}deg`);
     }
   });
   flip.addEventListener("pointerup", (event) => {
@@ -489,17 +508,28 @@ function createCard(session, isLatest) {
     }
     const dx = event.clientX - gestureStart.x;
     const dy = event.clientY - gestureStart.y;
+    const active = gestureStart.active;
+    const reducedMotion = gestureStart.reducedMotion;
     gestureStart = null;
     flip.classList.remove("is-dragging");
-    if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (active) {
       suppressClick = true;
       window.setTimeout(() => { suppressClick = false; }, 0);
-      setFlipped(!card.classList.contains("is-flipped"), Math.sign(dx));
+      const target = reducedMotion
+        ? rotation + (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.5 ? Math.sign(dx) * 180 : 0)
+        : Math.round((rotation + dx * 1.5) / 180) * 180;
+      const isFlipped = Math.abs(target / 180 % 2) === 1;
+      setFlipped(isFlipped, Math.sign(dx) || lastDirection, target);
     }
   });
-  flip.addEventListener("pointercancel", () => {
+  flip.addEventListener("pointercancel", (event) => {
+    if (!gestureStart || gestureStart.id !== event.pointerId) {
+      return;
+    }
     gestureStart = null;
     flip.classList.remove("is-dragging");
+    flipInner.style.setProperty("--flip-rotation", `${rotation}deg`);
+    flipInner.style.removeProperty("--tilt-x");
   });
   flip.addEventListener("click", (event) => {
     if (suppressClick) {
