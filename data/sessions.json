@@ -31,9 +31,7 @@
     "id": "2026-11",
     "title": "Noviembre 2026",
     "date": "2026-11-01",
-    "poster": "posters/diciembre-2026.png",
-    "posterIsMockup": true,
-    "posterNote": "Mockup temporal con el cartel de diciembre. Se reemplazará cuando esté listo el cartel de noviembre.",
+    "poster": "posters/noviembre-2026.png",
     "selected": {
       "title": "El odio (La Haine, 1995) — Mathieu Kassovitz",
       "letterboxd": "https://letterboxd.com/film/la-haine/"

@@ -195,53 +195,36 @@ p {
 }
 
 .corner-shape--yellow {
-  width: 78px;
-  height: 78px;
+  width: 64px;
+  height: 54px;
   right: 26%;
   bottom: 21px;
   background: var(--yellow);
-  clip-path: polygon(50% 0, 61% 34%, 95% 20%, 78% 50%, 100% 75%, 65% 70%, 50% 100%, 35% 70%, 0 75%, 22% 50%, 5% 20%, 39% 34%);
-  transform: rotate(12deg);
+  border-radius: 48% 52% 42% 58%;
+  transform: rotate(-24deg);
 }
 
-.sparkle {
+.accent-shape {
   position: absolute;
-  color: var(--blue);
-  font-size: 2.5rem;
-  line-height: 1;
-}
-
-.sparkle--one {
-  top: 188px;
-  right: 21%;
-}
-
-.sparkle--two {
-  right: 5%;
-  bottom: 113px;
-  color: var(--pink);
-  font-size: 1.45rem;
-}
-
-.doodle {
-  position: absolute;
-  overflow: visible;
   pointer-events: none;
 }
 
-.doodle--ticket {
-  width: 112px;
-  right: 30%;
-  bottom: 82px;
-  transform: rotate(-11deg);
-  filter: drop-shadow(4px 5px 0 rgba(191, 121, 177, .55));
+.accent-shape--ring {
+  width: 58px;
+  height: 58px;
+  top: 188px;
+  right: 21%;
+  border: 12px solid var(--lilac);
+  border-radius: 50%;
 }
 
-.doodle--orbit {
-  width: 104px;
-  top: 145px;
+.accent-shape--dot {
+  width: 18px;
+  height: 18px;
   right: 5%;
-  transform: rotate(12deg);
+  bottom: 113px;
+  border-radius: 50%;
+  background: var(--pink);
 }
 
 .masthead__note {
@@ -272,12 +255,14 @@ p {
 }
 
 .archive::before {
-  content: "✳";
+  content: "";
   top: 43px;
   left: max(18px, calc((100% - 1200px) / 2));
-  color: var(--yellow);
-  font-size: 3.5rem;
-  transform: rotate(-12deg);
+  width: 30px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--yellow);
+  transform: rotate(28deg);
 }
 
 .archive::after {
@@ -289,7 +274,7 @@ p {
   border-radius: 50%;
   background-image: radial-gradient(var(--lilac) 1.8px, transparent 2px);
   background-size: 13px 13px;
-  clip-path: polygon(50% 0, 61% 35%, 96% 20%, 78% 50%, 100% 77%, 64% 70%, 50% 100%, 36% 70%, 0 77%, 22% 50%, 4% 20%, 39% 35%);
+  opacity: .75;
 }
 
 .archive__heading {
@@ -301,13 +286,6 @@ p {
   gap: 20px;
   max-width: 1080px;
   margin: 0 auto 34px;
-}
-
-.doodle--flower {
-  width: 68px;
-  top: 26px;
-  right: max(28px, calc((100% - 1060px) / 2));
-  transform: rotate(-12deg);
 }
 
 .archive__heading h2 {
@@ -760,7 +738,7 @@ code {
     font-size: clamp(3.5rem, 12vw, 5.5rem);
   }
 
-  .sparkle--one {
+  .accent-shape--ring {
     top: auto;
     right: 11%;
     bottom: 105px;
@@ -836,8 +814,8 @@ code {
   }
 
   .corner-shape--yellow {
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 42px;
     top: 118px;
     right: 8%;
     bottom: auto;
@@ -856,33 +834,20 @@ code {
     font-size: .9rem;
   }
 
-  .sparkle--one {
+  .accent-shape--ring {
     top: 87px;
     right: 14%;
     bottom: auto;
-    font-size: 1.7rem;
+    width: 38px;
+    height: 38px;
+    border-width: 8px;
   }
 
-  .sparkle--two {
+  .accent-shape--dot {
     right: 45%;
     bottom: 6px;
-    font-size: 1rem;
-  }
-
-  .doodle--ticket {
-    width: 82px;
-    right: 5%;
-    bottom: 91px;
-  }
-
-  .doodle--orbit {
-    display: none;
-  }
-
-  .doodle--flower {
-    width: 40px;
-    top: 72px;
-    right: 14px;
+    width: 12px;
+    height: 12px;
   }
 
   .masthead__note {
@@ -905,7 +870,8 @@ code {
   }
 
   .archive::before {
-    display: none;
+    width: 20px;
+    height: 30px;
   }
 
   .archive__count {
