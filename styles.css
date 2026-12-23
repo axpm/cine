@@ -549,6 +549,10 @@ p {
   touch-action: pan-y;
 }
 
+.poster-reveal .poster-card__flip.is-dragging {
+  user-select: none;
+}
+
 .poster-card__flip-inner {
   width: 100%;
   height: 100%;
@@ -600,6 +604,7 @@ p {
   height: 100%;
   display: block;
   object-fit: cover;
+  user-select: none;
   transition: transform .7s cubic-bezier(.2, .75, .25, 1), filter .4s ease;
 }
 
