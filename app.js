@@ -2,6 +2,13 @@ const grid = document.querySelector("#poster-grid");
 const status = document.querySelector("#archive-status");
 const count = document.querySelector("#archive-count");
 const emptyState = document.querySelector("#empty-state");
+const nextEvent = document.querySelector("#next-event");
+const nextEventPoster = document.querySelector("#next-event-poster");
+const nextEventTitle = document.querySelector("#next-event-title");
+const nextEventDate = document.querySelector("#next-event-date");
+const nextEventLocation = document.querySelector("#next-event-location");
+const nextEventFilm = document.querySelector("#next-event-film");
+const posterReveal = document.querySelector("#poster-reveal");
 let observePosterCard = () => {};
 
 function setupMotion() {
@@ -123,6 +130,9 @@ function validateSession(session, index) {
   if (session.posterNote !== undefined && typeof session.posterNote !== "string") {
     throw new Error(`${location}: la nota del cartel debe ser texto.`);
   }
+  if (session.location !== undefined && typeof session.location !== "string") {
+    throw new Error(`${location}: el lugar debe ser texto.`);
+  }
   validateFilm(session.selected, `${location}, película elegida`);
   if (!Array.isArray(session.candidates) || session.candidates.length === 0) {
     throw new Error(`${location}: añade al menos una película candidata.`);
@@ -201,6 +211,7 @@ function createCard(session, isLatest) {
 
   const title = document.createElement("h3");
   title.className = "poster-card__back-title";
+  title.id = `session-title-${session.id}`;
   title.textContent = session.title;
 
   const flipBack = document.createElement("button");
@@ -262,15 +273,68 @@ function createCard(session, isLatest) {
   film.textContent = session.selected.title;
   meta.append(month, film);
 
+function formatSessionDate(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(year, month - 1, day));
+}
+
+function renderNextEvent(session) {
+  if (!session) {
+    nextEvent.hidden = true;
+    return;
+  }
+
+  nextEventPoster.src = session.poster;
+  nextEventPoster.alt = `Cartel de ${session.title}`;
+  nextEventTitle.textContent = session.title;
+  nextEventDate.textContent = formatSessionDate(session.date);
+  nextEventLocation.textContent = session.location?.trim() || "Por confirmar";
+  nextEventFilm.textContent = session.selected.title;
+  nextEvent.hidden = false;
+}
+
+  let placeholder;
   function setFlipped(isFlipped) {
-    card.classList.toggle("is-flipped", isFlipped);
-    front.setAttribute("aria-expanded", String(isFlipped));
-    front.setAttribute("aria-hidden", String(isFlipped));
-    front.inert = isFlipped;
-    flipBack.setAttribute("aria-expanded", String(isFlipped));
-    back.setAttribute("aria-hidden", String(!isFlipped));
-    back.inert = !isFlipped;
-    (isFlipped ? flipBack : front).focus();
+    if (isFlipped) {
+      placeholder = document.createElement("div");
+      placeholder.className = "poster-card-placeholder";
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.inert = true;
+      placeholder.style.height = `${card.offsetHeight}px`;
+      card.replaceWith(placeholder);
+
+      card.classList.add("is-flipped");
+      front.setAttribute("aria-expanded", "true");
+      front.setAttribute("aria-hidden", "true");
+      front.inert = true;
+      flipBack.setAttribute("aria-expanded", "true");
+      back.setAttribute("aria-hidden", "false");
+      back.inert = false;
+      posterReveal.setAttribute("aria-labelledby", title.id);
+      posterReveal.replaceChildren(card);
+      posterReveal.showModal();
+      flipBack.focus();
+      return;
+    }
+
+    card.classList.remove("is-flipped");
+    front.setAttribute("aria-expanded", "false");
+    front.removeAttribute("aria-hidden");
+    front.inert = false;
+    flipBack.setAttribute("aria-expanded", "false");
+    back.setAttribute("aria-hidden", "true");
+    back.inert = true;
+    if (placeholder?.isConnected) {
+      placeholder.replaceWith(card);
+    }
+    placeholder = null;
+    posterReveal.close();
+    posterReveal.removeAttribute("aria-labelledby");
+    front.focus();
   }
 
   front.addEventListener("click", () => setFlipped(true));
@@ -281,6 +345,17 @@ function createCard(session, isLatest) {
   card.append(flip, meta);
   return card;
 }
+
+posterReveal.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  posterReveal.querySelector(".poster-card__flip-back")?.click();
+});
+
+posterReveal.addEventListener("click", (event) => {
+  if (event.target === posterReveal) {
+    posterReveal.querySelector(".poster-card__flip-back")?.click();
+  }
+});
 
 async function loadSessions() {
   try {
@@ -295,6 +370,7 @@ async function loadSessions() {
     sessions.forEach(validateSession);
     sessions.sort((a, b) => b.date.localeCompare(a.date));
 
+    renderNextEvent(sessions[0]);
     grid.replaceChildren(...sessions.map((session, index) => {
       const card = createCard(session, index === 0);
       observePosterCard(card, index);
