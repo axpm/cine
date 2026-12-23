@@ -170,7 +170,7 @@ dialog.addEventListener("click", (event) => {
 
 async function loadSessions() {
   try {
-    const response = await fetch("./data/sessions.json");
+    const response = await fetch("./data/sessions.json", { cache: "no-store" });
     if (!response.ok) {
       throw new Error(`No se pudo cargar data/sessions.json (HTTP ${response.status}).`);
     }
