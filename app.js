@@ -20,19 +20,17 @@ function setupMotion() {
   document.body.classList.add("motion-ready");
 
   const parallaxItems = [...document.querySelectorAll("[data-parallax]")];
-  let parallaxPositions = [];
   let frame = 0;
-
-  function measureParallax() {
-    parallaxPositions = parallaxItems.map((item) => item.getBoundingClientRect().top + window.scrollY);
-  }
 
   function updateParallax() {
     frame = 0;
     const scrollY = window.scrollY;
+    const positions = parallaxItems.map((item) =>
+      item.getBoundingClientRect().top + scrollY - (parseFloat(item.style.getPropertyValue("--parallax-y")) || 0)
+    );
     parallaxItems.forEach((item, index) => {
       const speed = Number(item.dataset.parallax);
-      const offset = Math.max(-20, Math.min(20, (scrollY + window.innerHeight / 2 - parallaxPositions[index]) * speed));
+      const offset = Math.max(-20, Math.min(20, (scrollY + window.innerHeight / 2 - positions[index]) * speed));
       item.style.setProperty("--parallax-y", `${offset}px`);
     });
   }
@@ -44,11 +42,7 @@ function setupMotion() {
   }
 
   window.addEventListener("scroll", scheduleParallax, { passive: true });
-  window.addEventListener("resize", () => {
-    measureParallax();
-    scheduleParallax();
-  }, { passive: true });
-  measureParallax();
+  window.addEventListener("resize", scheduleParallax, { passive: true });
   scheduleParallax();
 
   if ("IntersectionObserver" in window) {
