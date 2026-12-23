@@ -591,6 +591,18 @@ code {
   transform: translate(-1px, -2px) rotate(-1deg);
 }
 
+.download-button--secondary {
+  background: var(--blue);
+}
+
+.download-button--secondary:hover {
+  background: #152d6c;
+}
+
+.download-button[hidden] {
+  display: none;
+}
+
 .download-button span {
   font-size: 1.1rem;
 }

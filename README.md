@@ -1,10 +1,10 @@
 # cine.
 
-Archivo de carteles y películas del club de cine **cine.**. Es una web estática: no necesita servidor de aplicaciones ni dependencias. Cada sesión se guarda en `data/sessions.json` y su cartel se sube a `posters/`.
+Archivo de carteles y películas del club de cine **cine.**. Es una web estática: no necesita servidor de aplicaciones ni dependencias. Cada sesión se guarda en `data/sessions.json`; su imagen JPG o PNG y su PDF opcional se suben a `posters/`.
 
 ## Añadir una sesión
 
-1. Copia el cartel a `posters/`, en JPG, PNG o WebP y con un nombre sencillo, por ejemplo `sesion-01.jpg`.
+1. Sube a `posters/` la imagen JPG o PNG del cartel y, si la tienes, su versión PDF. Usa el mismo nombre base, por ejemplo `2026-11.jpg` y `2026-11.pdf`.
 2. Añade una entrada al array de `data/sessions.json`:
 
 ```json
@@ -12,7 +12,8 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
   "id": "2026-11",
   "title": "Noviembre 2026",
   "date": "2026-11-01",
-  "poster": "posters/sesion-01.jpg",
+  "poster": "posters/2026-11.jpg",
+  "pdf": "posters/2026-11.pdf",
   "posterIsMockup": false,
   "selected": {
     "title": "Una película elegida",
@@ -31,11 +32,19 @@ Archivo de carteles y películas del club de cine **cine.**. Es una web estátic
 }
 ```
 
-3. Guarda el JSON y sube ambos archivos al repositorio. Usa el mes y el año o el nombre del evento como `title`, y la fecha de la sesión en `date`. Por ejemplo, un especial de Navidad puede usar `title: "Navidad 2026"` y `date: "2026-12-25"`. Las sesiones aparecen en orden cronológico; solo la más reciente lleva la etiqueta «Última sesión». Al abrir una tarjeta se puede descargar el cartel, ver la elegida y consultar las candidatas.
+3. Guarda los archivos y el JSON en el repositorio. El campo `poster` es obligatorio y debe apuntar a un JPG o PNG; `pdf` es opcional y, si se incluye, debe apuntar a un PDF en `posters/`. Al abrir la tarjeta, cada archivo disponible tendrá su propio botón de descarga.
+
+Para publicar los archivos, súbelos al repositorio con GitHub o Git y confirma los cambios. GitHub Pages no ofrece almacenamiento ni subida de archivos en tiempo real; un panel de administración requeriría un servicio adicional con autenticación.
+
+Usa el mes y el año o el nombre del evento como `title`, y la fecha de la sesión en `date`. Por ejemplo, un especial de Navidad puede usar `title: "Navidad 2026"` y `date: "2026-12-25"`. Las sesiones aparecen en orden cronológico; solo la más reciente lleva la etiqueta «Última sesión». Al abrir una tarjeta se puede descargar la imagen o el PDF, ver la elegida y consultar las candidatas.
 
 La película elegida debe aparecer también en `candidates`. Las fechas usan el formato `AAAA-MM-DD` y los enlaces deben ser direcciones HTTPS de Letterboxd. Para que el archivo JSON siga siendo válido, separa cada entrada con una coma, pero no pongas una coma después de la última.
 
 Si todavía no tienes el cartel definitivo, puedes marcar `posterIsMockup` como `true` y añadir una nota opcional en `posterNote`. La nota se muestra al abrir la sesión y el botón descarga una copia con el nombre de la sesión.
+
+## Skill para añadir sesiones
+
+La skill `gestionar-archivos-cine` está en `.github/skills/gestionar-archivos-cine/SKILL.md`. Indica el formato de los archivos, cómo añadir una sesión y cómo comprobar los cambios.
 
 ## Probar en local
 

@@ -6,7 +6,8 @@ const dialog = document.querySelector("#session-dialog");
 const dialogClose = document.querySelector("#dialog-close");
 const dialogPoster = document.querySelector("#dialog-poster");
 const posterNote = document.querySelector("#poster-note");
-const downloadButton = document.querySelector("#download-button");
+const imageDownloadButton = document.querySelector("#image-download-button");
+const pdfDownloadButton = document.querySelector("#pdf-download-button");
 const dialogTitle = document.querySelector("#dialog-title");
 const selectedFilm = document.querySelector("#selected-film");
 const candidateList = document.querySelector("#candidate-list");
@@ -54,8 +55,11 @@ function validateSession(session, index) {
   if (!isValidIsoDate(session.date)) {
     throw new Error(`${location}: la fecha debe usar el formato AAAA-MM-DD.`);
   }
-  if (typeof session.poster !== "string" || !session.poster.startsWith("posters/") || session.poster.includes("..")) {
-    throw new Error(`${location}: el cartel debe estar dentro de la carpeta posters/.`);
+  if (typeof session.poster !== "string" || !/^posters\/[^/]+\.(jpe?g|png)$/i.test(session.poster)) {
+    throw new Error(`${location}: el cartel debe ser un archivo JPG o PNG dentro de posters/.`);
+  }
+  if (session.pdf !== undefined && (typeof session.pdf !== "string" || !/^posters\/[^/]+\.pdf$/i.test(session.pdf))) {
+    throw new Error(`${location}: el PDF debe ser un archivo PDF dentro de posters/.`);
   }
   if (session.posterIsMockup !== undefined && typeof session.posterIsMockup !== "boolean") {
     throw new Error(`${location}: posterIsMockup debe ser verdadero o falso.`);
@@ -138,10 +142,19 @@ function openSession(session) {
   const selected = session.selected;
   dialogPoster.src = session.poster;
   dialogPoster.alt = `Cartel de ${session.title}`;
-  downloadButton.href = session.poster;
-  downloadButton.download = session.posterIsMockup
-    ? `${session.id}-cartel.png`
+  imageDownloadButton.href = session.poster;
+  const imageExtension = session.poster.split(".").pop();
+  imageDownloadButton.download = session.posterIsMockup
+    ? `${session.id}-cartel.${imageExtension}`
     : session.poster.split("/").pop();
+  pdfDownloadButton.hidden = !session.pdf;
+  if (session.pdf) {
+    pdfDownloadButton.href = session.pdf;
+    pdfDownloadButton.download = session.pdf.split("/").pop();
+  } else {
+    pdfDownloadButton.removeAttribute("href");
+    pdfDownloadButton.removeAttribute("download");
+  }
   dialogTitle.textContent = session.title;
   posterNote.hidden = !session.posterNote;
   posterNote.textContent = session.posterNote ?? "";
