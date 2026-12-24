@@ -1,4 +1,5 @@
 import { validateSessions } from "./data/session-validation.mjs";
+import { createScrollReveal } from "./scroll-reveal.js";
 
 const grid = document.querySelector("#poster-grid");
 const status = document.querySelector("#archive-status");
@@ -47,22 +48,7 @@ function setupMotion() {
   window.addEventListener("resize", scheduleParallax, { passive: true });
   scheduleParallax();
 
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
-
-    observePosterCard = (card, index) => {
-      card.classList.add("poster-card--reveal");
-      card.style.setProperty("--reveal-delay", `${(index % 6) * 65}ms`);
-      observer.observe(card);
-    };
-  }
+  observePosterCard = createScrollReveal("poster-card--reveal");
 }
 
 function createFilmLink(film, isSelected = false) {

@@ -47,7 +47,7 @@
       win.Element.prototype.animate = function (frames, options) {
         if (this.classList.contains("zine-sheet")) {
           const image = doc.querySelector("#zine-dialog.is-handoff .zine-book__page--right img");
-          animations.push({ frames, cover: image ? image.getBoundingClientRect() : null });
+          animations.push({ frames, options, cover: image ? image.getBoundingClientRect() : null });
           if (this.classList.contains("is-unfolding")) {
             interruptedUnfold = this.getAnimations({ subtree: true }).some((animation) =>
               animation.playState === "running");
@@ -141,6 +141,8 @@
       const verifyHandoff = (coverIndex) => {
         if (reducedMotion) return;
         assert(animations.length >= 2, "Falta la animación hacia la revista.");
+        assert(animations[0].options.duration === 280,
+          "El desplazamiento inicial hacia el centro debe ser ágil.");
         const { frames, cover } = animations[1];
         const target = frames[1];
         const x = parseFloat(target.left) + parseFloat(target.width) * (coverIndex % 4 + .5) / 4;
