@@ -11,7 +11,7 @@ import pymupdf
 from PIL import Image, ImageDraw
 
 from scripts import procesar_zine
-from scripts.procesar_zine import parse_date, parse_order, split_pages
+from scripts.procesar_zine import get_zine_folder, parse_date, parse_order, split_pages
 
 
 class ZineProcessingTests(unittest.TestCase):
@@ -61,6 +61,16 @@ class ZineProcessingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_date("zine.pdf")
 
+    def test_zine_folder_uses_year_month_and_normalized_event_title(self):
+        self.assertEqual(
+            get_zine_folder("2026-12-13", "Diciembre 2026"),
+            Path("zines/2026/12-diciembre"),
+        )
+        self.assertEqual(
+            get_zine_folder("2026-03-13", "Sesión especial: Bogotá 2026"),
+            Path("zines/2026/03-sesion-especial-bogota"),
+        )
+
     def test_command_saves_custom_layout_and_numbered_pages(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -82,6 +92,7 @@ class ZineProcessingTests(unittest.TestCase):
                 procesar_zine.main()
             entry = json.loads((root / "data" / "zines.json").read_text(encoding="utf-8"))[0]
             self.assertEqual(entry["layout"], list(range(1, 9)))
+            self.assertEqual(entry["pdf"], "zines/2026/01-prueba/zine.pdf")
             with Image.open(root / entry["pages"][0]) as first:
                 self.assertEqual(first.getpixel((10, 10)), (0, 0, 0))
             with Image.open(root / entry["pages"][7]) as last:
@@ -107,6 +118,7 @@ class ZineProcessingTests(unittest.TestCase):
                     procesar_zine.main()
                 entry = json.loads((root / "data" / "zines.json").read_text(encoding="utf-8"))[0]
                 self.assertEqual(entry["layout"], [5, 4, 3, 2, 6, 7, 8, 1])
+                self.assertEqual(entry["image"], f"zines/2026/11-prueba/zine.{extension}")
                 self.assertEqual((root / entry["image"]).read_bytes(), source.read_bytes())
                 with Image.open(root / entry["pages"][0]) as cover:
                     self.assertAlmostEqual(cover.getpixel((10, 10))[0], 210, delta=5)

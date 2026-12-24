@@ -2,7 +2,7 @@
   {
     "date": "2026-12-13",
     "title": "Diciembre 2026",
-    "pdf": "zines/2026-12-13/zine.pdf",
+    "pdf": "zines/2026/12-diciembre/zine.pdf",
     "layout": [
       7,
       6,
@@ -14,29 +14,29 @@
       3
     ],
     "pages": [
-      "zines/2026-12-13/pagina-1.png",
-      "zines/2026-12-13/pagina-2.png",
-      "zines/2026-12-13/pagina-3.png",
-      "zines/2026-12-13/pagina-4.png",
-      "zines/2026-12-13/pagina-5.png",
-      "zines/2026-12-13/pagina-6.png",
-      "zines/2026-12-13/pagina-7.png",
-      "zines/2026-12-13/pagina-8.png"
+      "zines/2026/12-diciembre/pagina-1.png",
+      "zines/2026/12-diciembre/pagina-2.png",
+      "zines/2026/12-diciembre/pagina-3.png",
+      "zines/2026/12-diciembre/pagina-4.png",
+      "zines/2026/12-diciembre/pagina-5.png",
+      "zines/2026/12-diciembre/pagina-6.png",
+      "zines/2026/12-diciembre/pagina-7.png",
+      "zines/2026/12-diciembre/pagina-8.png"
     ]
   },
   {
     "date": "2026-11-01",
     "title": "Noviembre 2026",
-    "image": "zines/2026-11-01/zine.jpeg",
+    "image": "zines/2026/11-noviembre/zine.jpeg",
     "pages": [
-      "zines/2026-11-01/pagina-1.png",
-      "zines/2026-11-01/pagina-2.png",
-      "zines/2026-11-01/pagina-3.png",
-      "zines/2026-11-01/pagina-4.png",
-      "zines/2026-11-01/pagina-5.png",
-      "zines/2026-11-01/pagina-6.png",
-      "zines/2026-11-01/pagina-7.png",
-      "zines/2026-11-01/pagina-8.png"
+      "zines/2026/11-noviembre/pagina-1.png",
+      "zines/2026/11-noviembre/pagina-2.png",
+      "zines/2026/11-noviembre/pagina-3.png",
+      "zines/2026/11-noviembre/pagina-4.png",
+      "zines/2026/11-noviembre/pagina-5.png",
+      "zines/2026/11-noviembre/pagina-6.png",
+      "zines/2026/11-noviembre/pagina-7.png",
+      "zines/2026/11-noviembre/pagina-8.png"
     ],
     "layout": [
       5,

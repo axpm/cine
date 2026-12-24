@@ -5,6 +5,7 @@ import argparse
 import json
 import re
 import shutil
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -32,6 +33,18 @@ def parse_date(filename):
     if not match:
         raise ValueError("El nombre del archivo debe incluir una fecha AAAA-MM-DD o indicar --date.")
     return date.fromisoformat(match.group()).isoformat()
+
+
+def get_zine_folder(zine_date, title):
+    year, month, _ = zine_date.split("-")
+    normalized_title = unicodedata.normalize("NFKD", title)
+    event_slug = "".join(
+        character for character in normalized_title
+        if not unicodedata.combining(character)
+    )
+    event_slug = re.sub(rf"\b{year}\b", " ", event_slug)
+    event_slug = re.sub(r"[^a-zA-Z0-9]+", "-", event_slug).strip("-").lower() or "evento"
+    return Path("zines") / year / f"{month}-{event_slug}"
 
 
 def load_image(source):
@@ -102,7 +115,8 @@ def main():
         zine_date = date.fromisoformat(args.date).isoformat() if args.date else parse_date(args.source.name)
         if not args.title.strip():
             raise ValueError("El título no puede estar vacío.")
-        destination = ROOT / "zines" / zine_date
+        relative_folder = get_zine_folder(zine_date, args.title)
+        destination = ROOT / relative_folder
         index_path = ROOT / "data" / "zines.json"
         entries = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else []
         if not isinstance(entries, list):
@@ -118,7 +132,7 @@ def main():
         extension = args.source.suffix.lower()
         source_name = f"zine{extension}"
         shutil.copyfile(args.source, destination / source_name)
-        base = f"zines/{zine_date}"
+        base = relative_folder.as_posix()
         entries.append({
             "date": zine_date,
             "title": args.title.strip(),

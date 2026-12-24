@@ -1,6 +1,6 @@
 # cine.
 
-Archivo de carteles y películas del club de cine **cine.**. Es una web estática para GitHub Pages; no necesita servidor de aplicaciones. Los datos de las sesiones viven en `data/sessions.json` y los archivos de cada evento se agrupan en `posters/AAAA/MM-evento/`.
+Archivo de carteles, zines y películas del club de cine **cine.**. Es una web estática para GitHub Pages; no necesita servidor de aplicaciones. Los datos de las sesiones viven en `data/sessions.json`, los de zines en `data/zines.json`; los archivos de cada evento siguen la misma organización `año/mes-evento/` bajo `posters/` y `zines/`.
 
 ## Preparar el proyecto
 
@@ -79,7 +79,7 @@ python scripts/procesar_zine.py zine-2026-12-13.pdf --title "Diciembre 2026" --m
 
 El nombre del archivo debe contener la fecha `AAAA-MM-DD`; si no la incluye, indica `--date AAAA-MM-DD`. Si la hoja tiene otro orden, añade `--order "1,2,3,4,5,6,7,8"` sustituyendo los números por el orden real: primero la fila superior, de izquierda a derecha, y después la inferior. Deben aparecer las ocho páginas una sola vez. La fila superior sigue girándose 180°; si tu hoja tiene otra orientación, tendrás que prepararla antes de procesarla.
 
-El script genera las ocho imágenes y una copia del archivo original en `zines/AAAA-MM-DD/`, y guarda el orden en `data/zines.json` para mostrar correctamente la hoja desplegada. Por defecto recorta los bordes blancos de la hoja; usa `--margin none` cuando no tenga márgenes o para conservarlos. Revisa las ocho imágenes antes de publicar, especialmente si el fondo es blanco o casi blanco. El script no sobrescribe zines existentes.
+El script genera las ocho imágenes y una copia del archivo original en `zines/AAAA/MM-evento/`, usando el año y mes de `--date` o del nombre del archivo, y un nombre de carpeta derivado del título. Por ejemplo, `Diciembre 2026` y la fecha `2026-12-13` producen `zines/2026/12-diciembre/`. Guarda las rutas y el orden en `data/zines.json` para mostrar correctamente la hoja desplegada. Por defecto recorta los bordes blancos de la hoja; usa `--margin none` cuando no tenga márgenes o para conservarlos. Revisa las ocho imágenes antes de publicar, especialmente si el fondo es blanco o casi blanco. El script no sobrescribe zines existentes.
 
 En la web, pulsa la hoja desplegada para plegarla y abrir la revista. Pasa las páginas con los botones, las flechas del teclado, un toque o arrastrándolas. Al pulsar fuera o usar Escape, la hoja vuelve a desplegarse en el archivo. Debajo de la revista se descarga el archivo original, en PDF o imagen. Si el índice está vacío, la sección se oculta. La skill `.github/skills/gestionar-zines/SKILL.md` guía la preparación de zines nuevos, incluida la confirmación del orden y la comprobación de márgenes.
 
