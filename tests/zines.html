@@ -42,11 +42,16 @@
         "Los accesos a carteles y zines deben aparecer en ese orden.");
       let animations = [];
       let closingCover = null;
+      let interruptedUnfold = false;
       const animate = win.Element.prototype.animate;
       win.Element.prototype.animate = function (frames, options) {
         if (this.classList.contains("zine-sheet")) {
           const image = doc.querySelector("#zine-dialog.is-handoff .zine-book__page--right img");
           animations.push({ frames, cover: image ? image.getBoundingClientRect() : null });
+          if (this.classList.contains("is-unfolding")) {
+            interruptedUnfold = this.getAnimations({ subtree: true }).some((animation) =>
+              animation.playState === "running");
+          }
         }
         return animate.call(this, frames, options);
       };
@@ -155,8 +160,14 @@
       const stage = dialog.querySelector(".zine-stage");
       const leaf = dialog.querySelector(".zine-book__leaf");
       const position = dialog.querySelector(".zine-controls__position");
+      const touchDevice = win.matchMedia("(hover: none) and (pointer: coarse)").matches;
+      for (const button of dialog.querySelectorAll(".zine-controls button")) {
+        assert((win.getComputedStyle(button).display === "none") === touchDevice,
+          "Las flechas solo deben ocultarse en dispositivos táctiles.");
+      }
       const pointer = (type, x) => new win.PointerEvent(type, {
-        bubbles: true, isPrimary: true, pointerId: 1, button: 0, clientX: x, clientY: 100,
+        bubbles: true, isPrimary: true, pointerId: 1, pointerType: touchDevice ? "touch" : "mouse",
+        button: 0, clientX: x, clientY: 100,
       });
       const start = () => dialog.querySelector(".zine-book__page--right img")
         .dispatchEvent(pointer("pointerdown", 300));
@@ -182,9 +193,11 @@
 
       start();
       move(220);
+      leaf.dispatchEvent(pointer("lostpointercapture", 220));
       finish(220);
       await until(settled);
-      assert(position.textContent === "2–3 / 8", "El deslizamiento debe avanzar una página doble.");
+      assert(position.textContent === "2–3 / 8",
+        "El deslizamiento debe avanzar aunque un elemento hijo pierda la captura del puntero.");
 
       start();
       move(240);
@@ -224,6 +237,7 @@
             "El desplegado debe empezar en la portada de la revista.");
         }
         await until(() => !dialog.open && !doc.querySelector(".zine-transition"));
+        assert(!interruptedUnfold, "La hoja debe terminar de desplegarse antes de volver al grid.");
       };
       await close(firstCover);
       for (const card of cards.slice(1)) {

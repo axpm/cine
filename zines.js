@@ -77,7 +77,7 @@
         flap.style.left = `${direction < 0 ? 0 : (parentColumns - count) / parentColumns * 100}%`;
         const step = foldOrder.indexOf(column);
         flap.style.setProperty("--fold-delay", `${step * .35}s`);
-        flap.style.setProperty("--unfold-delay", `${(3 - step + (coverRow === 0 ? 1 : 0)) * .35}s`);
+        flap.style.setProperty("--unfold-delay", `${(3 - step + (coverRow === 0 ? 1 : 0)) * .3}s`);
         // Each folded stack must stay behind the panel it folds onto.
         flap.style.setProperty("--fold-depth", `${.25 * 2 ** (count - 1)}px`);
         addPanel(flap, column, direction < 0 ? (count - 1) / count * 100 : 0, 100 / count);
@@ -132,9 +132,10 @@
     animation.cancel();
   }
 
-  function waitForFold(zine) {
+  function waitForFold(zine, unfolding = false) {
     const coverIndex = getCoverIndex(zine);
-    return new Promise((resolve) => window.setTimeout(resolve, coverIndex < 4 ? 1800 : 1450));
+    const duration = unfolding ? (coverIndex < 4 ? 1550 : 1250) : (coverIndex < 4 ? 1800 : 1450);
+    return new Promise((resolve) => window.setTimeout(resolve, duration));
   }
 
   function unlockPage() {
@@ -261,7 +262,7 @@
         void book.offsetWidth;
         dialog.classList.remove("is-flat");
         phase = "reading";
-        next.focus({ preventScroll: true });
+        (next.getClientRects().length ? next : download).focus({ preventScroll: true });
       } else {
         dialog.showModal();
         phase = "reading";
@@ -315,7 +316,7 @@
         await moveSheet(sheet, from, centeredSheetRect());
         sheet.classList.add("is-unfolding");
         sheet.classList.remove("is-folded");
-        await waitForFold(current);
+        await waitForFold(current, true);
         await moveSheet(sheet, centeredSheetRect(), activeCard.querySelector(".zine-sheet").getBoundingClientRect());
       } else {
         dialog.close();
@@ -433,7 +434,7 @@
     gesture = null;
   });
   stage.addEventListener("lostpointercapture", (event) => {
-    if (!gesture || gesture.id !== event.pointerId) return;
+    if (event.target !== stage || !gesture || gesture.id !== event.pointerId) return;
     if (gesture.active && !reducedMotion.matches) {
       settleTurn(gesture.direction, gesture.target, false, gesture.resolve);
     }

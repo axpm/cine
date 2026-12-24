@@ -76,6 +76,7 @@
 }
 
 .zine-sheet--cover-top.is-unfolding {
+  transition-duration: .3s;
   transition-delay: 0s;
 }
 
@@ -156,15 +157,17 @@
 }
 
 .zine-sheet.is-unfolding .zine-sheet__row--fold {
+  transition-duration: .3s;
   transition-delay: 0s;
 }
 
 .zine-sheet.is-unfolding .zine-sheet__flap {
+  transition-duration: .3s;
   transition-delay: var(--unfold-delay);
 }
 
 .zine-sheet--cover-top.is-unfolding .zine-sheet__row--fold {
-  transition-delay: .35s;
+  transition-delay: .3s;
 }
 
 .zine-transition {
@@ -1909,7 +1912,9 @@ code {
 /* Dispositivos táctiles (móvil/tablet): se gira deslizando, sin botón */
 @media (hover: none) and (pointer: coarse) {
   .poster-card__flip-front,
-  .poster-card__flip-back {
+  .poster-card__flip-back,
+  .zine-controls__previous,
+  .zine-controls__next {
     display: none;
   }
 }
