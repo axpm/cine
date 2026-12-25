@@ -21,7 +21,7 @@ function validateFilm(film, location) {
 
   try {
     const url = new URL(film.letterboxd);
-    if (url.protocol !== "https:" || !["letterboxd.com", "www.letterboxd.com"].includes(url.hostname)) {
+    if (url.protocol !== "https:" || !["letterboxd.com", "www.letterboxd.com", "boxd.it"].includes(url.hostname)) {
       throw new Error();
     }
   } catch {
