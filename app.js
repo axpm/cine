@@ -1,4 +1,4 @@
-import { validateSessions } from "./data/session-validation.mjs";
+import { validateSessions } from "./data/session-validation.mjs?v=20261228";
 import { createScrollReveal } from "./scroll-reveal.js";
 
 const grid = document.querySelector("#poster-grid");

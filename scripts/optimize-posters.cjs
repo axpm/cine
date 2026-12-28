@@ -11,6 +11,9 @@ async function main() {
   validateSessions(sessions);
 
   for (const session of sessions) {
+    if (!session.poster) {
+      continue;
+    }
     const source = path.resolve(repositoryRoot, session.poster);
     const preview = path.resolve(repositoryRoot, session.poster.replace(/\.(jpe?g|png)$/i, "-preview.webp"));
     if (!fs.existsSync(source) || !fs.statSync(source).isFile()) {
