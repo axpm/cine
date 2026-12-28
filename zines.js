@@ -1,3 +1,9 @@
+import {
+  formatMadridRevealDateTime,
+  getRevealTimestamp,
+  isEventRevealed,
+  resolveZineReleaseEntry,
+} from "./data/release-schedule.mjs?v=20261228-2";
 import { createScrollReveal } from "./scroll-reveal.js";
 
 (() => {
@@ -468,12 +474,38 @@ import { createScrollReveal } from "./scroll-reveal.js";
     turn(direction);
   });
 
-  fetch("data/zines.json")
-    .then((response) => {
+  function createLockedSheet(revealMs) {
+    const sheet = document.createElement("div");
+    sheet.className = "zine-sheet zine-sheet--locked";
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "zine-sheet__locked-eyebrow";
+    eyebrow.textContent = "Próximamente";
+    const star = document.createElement("span");
+    star.className = "zine-sheet__locked-star";
+    star.setAttribute("aria-hidden", "true");
+    star.textContent = "✳";
+    const titleText = document.createElement("span");
+    titleText.className = "zine-sheet__locked-title";
+    titleText.textContent = "Zine oculto";
+    const hint = document.createElement("span");
+    hint.className = "zine-sheet__locked-time";
+    hint.textContent = revealMs !== null
+      ? `Disponible el ${formatMadridRevealDateTime(revealMs)} (Madrid)`
+      : "Disponible 2 h antes de la sesión";
+    sheet.append(eyebrow, star, titleText, hint);
+    return sheet;
+  }
+
+  Promise.all([
+    fetch("data/zines.json", { cache: "no-store" }).then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
-    })
-    .then((zines) => {
+    }),
+    fetch("data/sessions.json", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : []))
+      .catch(() => []),
+  ])
+    .then(([zines, sessions]) => {
       if (!Array.isArray(zines)) throw new Error("El índice de zines debe ser un array.");
       zines.forEach((zine, index) => {
         if (!zine || typeof zine.title !== "string" ||
@@ -485,20 +517,33 @@ import { createScrollReveal } from "./scroll-reveal.js";
               new Set(zine.layout).size !== 8))) {
           throw new Error("Hay un zine con datos incompletos.");
         }
+        const releaseEntry = resolveZineReleaseEntry(zine, sessions);
+        const revealed = isEventRevealed(releaseEntry);
         const item = document.createElement("article");
-        item.className = "zine-item";
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "zine-card";
+        item.className = `zine-item${revealed ? "" : " zine-item--locked"}`;
         const label = document.createElement("span");
         label.textContent = zine.title;
         const frame = document.createElement("span");
         frame.className = "zine-card__frame";
-        frame.append(createSheet(zine));
-        button.setAttribute("aria-label", `Abrir zine ${zine.title}`);
-        button.append(frame, label);
-        button.addEventListener("click", () => openZine(zine, button));
-        item.append(button);
+
+        if (revealed) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "zine-card";
+          frame.append(createSheet(zine));
+          button.setAttribute("aria-label", `Abrir zine ${zine.title}`);
+          button.append(frame, label);
+          button.addEventListener("click", () => openZine(zine, button));
+          item.append(button);
+        } else {
+          const card = document.createElement("div");
+          card.className = "zine-card-locked";
+          card.setAttribute("aria-disabled", "true");
+          frame.append(createLockedSheet(getRevealTimestamp(releaseEntry)));
+          card.append(frame, label);
+          item.append(card);
+        }
+
         observeZine(item, index);
         grid.append(item);
       });

@@ -44,7 +44,8 @@
   translate: 0 0;
 }
 
-.zine-card {
+.zine-card,
+.zine-card-locked {
   display: grid;
   gap: 14px;
   padding: 0;
@@ -52,8 +53,73 @@
   background: none;
   text-align: left;
   font-weight: 700;
-  cursor: pointer;
   width: 100%;
+}
+
+.zine-card {
+  cursor: pointer;
+}
+
+.zine-card-locked {
+  cursor: default;
+  user-select: none;
+  pointer-events: none;
+}
+
+.zine-sheet--locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 8px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 86% 16%, rgba(191, 121, 177, .24) 0 14%, transparent 14.5%),
+    radial-gradient(circle at 14% 84%, rgba(255, 197, 47, .32) 0 12%, transparent 12.5%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(25% - 1px),
+      rgba(29, 59, 139, .09) calc(25% - 1px) 25%
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(50% - .5px),
+      rgba(29, 59, 139, .09) calc(50% - .5px) calc(50% + .5px),
+      transparent calc(50% + .5px)
+    ),
+    var(--paper-deep);
+  color: var(--ink);
+}
+
+.zine-sheet__locked-eyebrow {
+  color: var(--green);
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.zine-sheet__locked-star {
+  color: var(--pink);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.zine-sheet__locked-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.zine-sheet__locked-time {
+  max-width: 24ch;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .zine-card__frame {
@@ -1267,6 +1333,54 @@ p {
 .poster-card__front:hover .poster-card__image {
   transform: scale(1.035);
   filter: saturate(1.08);
+}
+
+.poster-card__locked {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 18px;
+  text-align: center;
+  color: var(--ink);
+  transition: transform .7s cubic-bezier(.2, .75, .25, 1);
+}
+
+.poster-card__front:hover .poster-card__locked {
+  transform: scale(1.03);
+}
+
+.poster-card__locked-eyebrow {
+  color: var(--green);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.poster-card__locked-star {
+  color: var(--pink);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.poster-card__locked-title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.05;
+}
+
+.poster-card__locked-time {
+  max-width: 22ch;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .poster-card__badge {
