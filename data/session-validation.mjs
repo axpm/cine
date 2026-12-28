@@ -45,15 +45,26 @@ function validateSession(session, index, ids) {
     throw new Error(`${location}: la fecha debe ser válida y usar el formato AAAA-MM-DD.`);
   }
 
-  const posterMatch = typeof session.poster === "string" ? posterPattern.exec(session.poster) : null;
-  if (!posterMatch || `${posterMatch[1]}-${posterMatch[2]}` !== session.date.slice(0, 7)) {
-    throw new Error(`${location}: el cartel debe estar en posters/AAAA/MM-evento/AAAA-MM-evento.jpg o .png, con el año/mes de la sesión.`);
+  if (session.time !== undefined &&
+      (typeof session.time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(session.time))) {
+    throw new Error(`${location}: la hora debe usar el formato HH:MM.`);
   }
-  if (session.pdf !== undefined &&
-      (typeof session.pdf !== "string" ||
-       session.pdf !== session.poster.replace(/\.(jpe?g|png)$/i, ".pdf"))) {
-    throw new Error(`${location}: el PDF debe estar junto al cartel y compartir su nombre base.`);
+
+  const hasPoster = session.poster !== undefined;
+  if (hasPoster) {
+    const posterMatch = typeof session.poster === "string" ? posterPattern.exec(session.poster) : null;
+    if (!posterMatch || `${posterMatch[1]}-${posterMatch[2]}` !== session.date.slice(0, 7)) {
+      throw new Error(`${location}: el cartel debe estar en posters/AAAA/MM-evento/AAAA-MM-evento.jpg o .png, con el año/mes de la sesión.`);
+    }
+    if (session.pdf !== undefined &&
+        (typeof session.pdf !== "string" ||
+         session.pdf !== session.poster.replace(/\.(jpe?g|png)$/i, ".pdf"))) {
+      throw new Error(`${location}: el PDF debe estar junto al cartel y compartir su nombre base.`);
+    }
+  } else if (session.pdf !== undefined) {
+    throw new Error(`${location}: no puedes incluir un PDF sin un cartel.`);
   }
+
   if (session.posterIsMockup !== undefined && typeof session.posterIsMockup !== "boolean") {
     throw new Error(`${location}: posterIsMockup debe ser verdadero o falso.`);
   }
@@ -64,12 +75,17 @@ function validateSession(session, index, ids) {
     throw new Error(`${location}: el lugar debe ser texto.`);
   }
 
-  validateFilm(session.selected, `${location}, película elegida`);
-  if (!Array.isArray(session.candidates) || session.candidates.length === 0) {
-    throw new Error(`${location}: añade al menos una película candidata.`);
+  if (hasPoster || session.selected !== undefined) {
+    validateFilm(session.selected, `${location}, película elegida`);
   }
-  session.candidates.forEach((film, filmIndex) => validateFilm(film, `${location}, candidata ${filmIndex + 1}`));
-  if (!session.candidates.some((film) => film.letterboxd === session.selected.letterboxd)) {
+  if (hasPoster || session.candidates !== undefined) {
+    if (!Array.isArray(session.candidates) || (hasPoster && session.candidates.length === 0)) {
+      throw new Error(`${location}: añade al menos una película candidata.`);
+    }
+    session.candidates.forEach((film, filmIndex) => validateFilm(film, `${location}, candidata ${filmIndex + 1}`));
+  }
+  if (session.selected !== undefined && Array.isArray(session.candidates) &&
+      !session.candidates.some((film) => film.letterboxd === session.selected.letterboxd)) {
     throw new Error(`${location}: incluye la película elegida también en la lista de candidatas.`);
   }
 }

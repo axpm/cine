@@ -21,8 +21,10 @@ async function main() {
   validateSessions(sessions);
 
   for (const session of sessions) {
-    validateAsset(session.poster, `Sesión "${session.id}", cartel`);
-    validateAsset(session.poster.replace(/\.(jpe?g|png)$/i, "-preview.webp"), `Sesión "${session.id}", vista previa`);
+    if (session.poster) {
+      validateAsset(session.poster, `Sesión "${session.id}", cartel`);
+      validateAsset(session.poster.replace(/\.(jpe?g|png)$/i, "-preview.webp"), `Sesión "${session.id}", vista previa`);
+    }
     if (session.pdf) {
       validateAsset(session.pdf, `Sesión "${session.id}", PDF`);
     }

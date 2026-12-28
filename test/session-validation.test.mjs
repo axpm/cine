@@ -41,3 +41,29 @@ test("rejects Letterboxd lookalike domains", () => {
   const film = { title: "Película de ejemplo", letterboxd: "https://letterboxd.com.example.org/" };
   assert.throws(() => validateSessions([createSession({ selected: film, candidates: [film] })]), /Letterboxd/);
 });
+
+test("accepts a pending session without poster or film yet", () => {
+  assert.doesNotThrow(() => validateSessions([{
+    id: "2027-01",
+    title: "Enero 2027",
+    date: "2027-01-30",
+    time: "19:30",
+    location: "Sala por determinar",
+  }]));
+});
+
+test("rejects invalid time format and PDF without poster", () => {
+  assert.throws(() => validateSessions([{
+    id: "2027-01",
+    title: "Enero 2027",
+    date: "2027-01-30",
+    time: "25:99",
+  }]), /hora/);
+  assert.throws(() => validateSessions([{
+    id: "2027-01",
+    title: "Enero 2027",
+    date: "2027-01-30",
+    pdf: "posters/2027/01-enero/2027-01-enero.pdf",
+  }]), /PDF/);
+});
+

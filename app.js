@@ -6,6 +6,7 @@ const status = document.querySelector("#archive-status");
 const count = document.querySelector("#archive-count");
 const emptyState = document.querySelector("#empty-state");
 const nextEvent = document.querySelector("#next-event");
+const nextEventPosterLink = nextEvent.querySelector(".next-event__poster");
 const nextEventPoster = document.querySelector("#next-event-poster");
 const nextEventTitle = document.querySelector("#next-event-title");
 const nextEventDate = document.querySelector("#next-event-date");
@@ -108,12 +109,23 @@ function renderNextEvent(session) {
     return;
   }
 
-  nextEventPoster.src = getPosterPreviewPath(session.poster);
-  nextEventPoster.alt = `Cartel de ${session.title}`;
+  const hasPoster = Boolean(session.poster);
+  nextEvent.classList.toggle("next-event--no-poster", !hasPoster);
+  nextEventPosterLink.hidden = !hasPoster;
+  if (hasPoster) {
+    nextEventPoster.src = getPosterPreviewPath(session.poster);
+    nextEventPoster.alt = `Cartel de ${session.title}`;
+  } else {
+    nextEventPoster.removeAttribute("src");
+    nextEventPoster.alt = "";
+  }
+
+  const formattedDate = formatSessionDate(session.date);
+  const time = session.time?.trim();
   nextEventTitle.textContent = session.title;
-  nextEventDate.textContent = formatSessionDate(session.date);
+  nextEventDate.textContent = time ? `${formattedDate} · ${time}` : formattedDate;
   nextEventLocation.textContent = session.location?.trim() || "Por confirmar";
-  nextEventFilm.textContent = session.selected.title;
+  nextEventFilm.textContent = session.selected?.title?.trim() || "Por determinar";
   nextEvent.hidden = false;
 }
 
@@ -525,14 +537,15 @@ async function loadSessions() {
     validateSessions(sessions);
     sessions.sort((a, b) => b.date.localeCompare(a.date));
 
+    const archivedSessions = sessions.filter((session) => Boolean(session.poster));
     renderNextEvent(sessions[0]);
-    grid.replaceChildren(...sessions.map((session, index) => {
+    grid.replaceChildren(...archivedSessions.map((session, index) => {
       const card = createCard(session, index === 0);
       observePosterCard(card, index);
       return card;
     }));
-    count.textContent = `${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"}`;
-    emptyState.hidden = sessions.length > 0;
+    count.textContent = `${archivedSessions.length} ${archivedSessions.length === 1 ? "sesión" : "sesiones"}`;
+    emptyState.hidden = archivedSessions.length > 0;
     status.textContent = "";
   } catch (error) {
     status.classList.add("archive__status--error");

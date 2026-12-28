@@ -928,6 +928,10 @@ p {
   display: none;
 }
 
+.next-event.next-event--no-poster {
+  grid-template-columns: 1fr;
+}
+
 .next-event__poster {
   display: flex;
   align-items: center;
@@ -937,6 +941,10 @@ p {
   padding: 14px;
   border-right: 1px solid var(--line);
   background: var(--paper-deep);
+}
+
+.next-event__poster[hidden] {
+  display: none;
 }
 
 .next-event__poster img {
